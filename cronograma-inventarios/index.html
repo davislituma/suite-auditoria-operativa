@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronograma de inventarios · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F5FA;--card:#fff;--ink:#181B2C;--ink2:#5A6075;--line:#E1E4EE;--grid:#ECEEF4;--acc:#4338CA;--acc-s:#EAE8FB;
+  --s-comp:#2E7D32;--s-dia:#3B5BDB;--s-leve:#B76E00;--s-ret:#C2410C;--s-fue:#B42318;--s-sin:#9AA0B1;
+  --n-rojo:#B42318;--n-ambar:#B76E00;--n-verde:#2E7D32;--seq:#4338CA;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10121C;--card:#191C2A;--ink:#E9EBF5;--ink2:#A3A9BF;--line:#2B2F42;--grid:#23273A;--acc:#A5A0FF;--acc-s:#272457;
+  --s-comp:#6CCB72;--s-dia:#7D9BFF;--s-leve:#F0B44C;--s-ret:#F58A54;--s-fue:#F27D72;--s-sin:#6B7188;--n-rojo:#F27D72;--n-ambar:#F0B44C;--n-verde:#6CCB72;--seq:#A5A0FF;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:21px}
+header small{color:var(--ink2);font-size:13px;display:block}
+.sim{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink2)}
+.sim input[type=range]{width:200px;accent-color:var(--acc)}
+main{max-width:1360px;margin:0 auto;padding:18px 24px 60px}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+label.c{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2)}
+input,select,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+textarea{width:100%;min-height:70px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:7px 12px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#12102E}}
+.btn.peq{padding:4px 9px;font-size:13px}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 13px;font:inherit;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--line);font-size:12px;margin-left:4px;color:var(--ink)}
+.aviso{border-radius:10px;padding:9px 13px;font-size:14px;margin-bottom:12px;background:var(--acc-s)}
+.aviso.warn{background:color-mix(in srgb,var(--s-leve) 16%,transparent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;border-top:3px solid var(--line)}
+.kpi span{display:block;font-size:12px;color:var(--ink2)}
+.kpi span.badge{display:inline-flex;font-size:13px}
+.kpi strong{font-size:26px;font-variant-numeric:tabular-nums}
+.kpi small{display:block;font-size:12px;color:var(--ink2)}
+.sube{color:var(--s-comp)}.baja{color:var(--s-fue)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;min-width:0}
+.panel h2{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel h2 small{font-weight:400;color:var(--ink2);font-size:13px}
+.ayuda{color:var(--ink2);font-size:13px;margin:0 0 10px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.tabla-wrap{overflow:auto;max-height:460px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--ink2);font-weight:600;z-index:1}
+th.ord{cursor:pointer}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:var(--acc-s)}
+.badge{display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.badge i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.e-COMPLETADO{color:var(--s-comp)}.e-AL_DIA{color:var(--s-dia)}.e-ATRASO_LEVE{color:var(--s-leve)}.e-RETRASADO{color:var(--s-ret)}.e-ATRASADO{color:var(--s-fue)}
+.n-rojo{color:var(--n-rojo)}.n-ambar{color:var(--n-ambar)}.n-verde{color:var(--n-verde)}.n-ref,.n-sin{color:var(--ink2)}
+.barra{display:inline-block;width:90px;height:8px;background:var(--grid);border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}
+.barra span{display:block;height:100%;background:var(--seq);border-radius:0 4px 4px 0}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:Outfit,system-ui,sans-serif;fill:var(--ink2);font-size:11px}
+.leyenda{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:6px}
+.leyenda span{display:inline-flex;gap:5px;align-items:center}
+.leyenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.racha-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.racha{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.racha b{font-size:30px;color:var(--acc);min-width:38px;text-align:center}
+.racha span{font-size:13px;color:var(--ink2)}
+.puntos{display:inline-flex;gap:3px}
+.puntos i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.dlg-fondo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.dlg-fondo.on{display:flex}
+.dlg{background:var(--card);border-radius:14px;max-width:1000px;width:100%;max-height:92vh;overflow:auto;padding:16px 20px}
+.dlg h3{margin:0 0 6px}
+.pie{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.correo{border:1px solid var(--line);border-radius:10px;background:#fff;color:#1d2030;padding:16px;font-size:14px}
+.correo h4{margin:0 0 8px;color:#3730A3}
+.correo table th{background:#F1F2F8;color:#333;position:static}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:6px 9px;border-radius:7px;opacity:0;z-index:40;max-width:260px}
+.tip.on{opacity:1}
+.err{color:var(--s-fue);font-size:13px;min-height:16px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:10px;opacity:0;transition:opacity .2s;z-index:50;font-size:14px}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Cronograma de inventarios</h1><small>Seguimiento del conteo cíclico por punto de venta · datos ficticios</small></div>
+  <div class="sim">
+    <label for="simDia">Día simulado del mes</label>
+    <input type="range" id="simDia" min="1" max="30">
+    <strong id="txtDia"></strong>
+  </div>
+</header>
+<main>
+  <div class="filtros" id="filtros">
+    <label class="c">Mes<select id="fMes"></select></label>
+    <label class="c">Tipo<select id="fTipo"><option value="">Todos</option><option value="posicion">Por posición</option><option value="laboratorio">Por laboratorio</option></select></label>
+    <label class="c">Marca<select id="fMarca"><option value="">Todas</option><option>ALFA</option><option>BETA</option><option>GAMMA</option></select></label>
+    <label class="c">Región<select id="fReg"><option value="">Todas</option></select></label>
+    <label class="c">Estado<select id="fEstado"><option value="">Todos</option></select></label>
+    <label class="c">Medición<select id="fMed"><option value="">Todas</option><option>ACEPTABLE</option><option>MODERADO</option><option>INESTABLE</option><option>CRITICO</option></select></label>
+    <label class="c">Coord. zonal<select id="fCoord"><option value="">Todos</option></select></label>
+    <label class="c" style="flex:1;min-width:160px">PDV / ciudad<input type="search" id="fBuscar" placeholder="Buscar…"></label>
+    <label class="c" style="flex-direction:row;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="fDup"> Solo duplicados</label>
+    <button class="btn peq" id="btnLimpiar">Limpiar</button>
+    <button class="btn peq" id="btnCsv">PDVs (CSV)</button>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="resumen" aria-selected="true">Resumen ejecutivo</button>
+    <button role="tab" data-tab="geo">Por región</button>
+    <button role="tab" data-tab="coord">Coordinadores</button>
+    <button role="tab" data-tab="hitos">Hitos</button>
+    <button role="tab" data-tab="pdvs">Detalle por PDV <span class="cnt" id="cPdv"></span></button>
+    <button role="tab" data-tab="dup">Duplicados <span class="cnt" id="cDup"></span></button>
+    <button role="tab" data-tab="alertas">Alertas <span class="cnt" id="cAl"></span></button>
+    <button role="tab" data-tab="config">Configuración</button>
+  </nav>
+  <div id="avisoFiltro"></div>
+
+  <section data-p="resumen">
+    <div class="kpis" id="kpis"></div>
+    <div class="kpis" id="comparativos"></div>
+    <div class="g3">
+      <div class="panel"><h2>Tendencia de cumplimiento <small>13 meses</small></h2><div id="chTend"></div></div>
+      <div class="panel"><h2>Distribución por estado</h2><div id="chEstados"></div></div>
+      <div class="panel"><h2>Niveles de medición</h2><div id="chMed"></div></div>
+    </div>
+    <div class="g2">
+      <div class="panel"><h2>PDVs adelantados <small id="nAdel"></small></h2><p class="ayuda">Más días hechos (dentro del plazo) de los que exige el cronograma a la fecha. Adelanto = realizados − esperados. Un adelanto muy alto se revisa: puede ser registro masivo sin conteo real.</p><div class="tabla-wrap" style="max-height:300px"><table><thead><tr><th>#</th><th>PDV</th><th>Ciudad</th><th>Coord. zonal</th><th class="num">Adelanto</th><th class="num">Real./esp.</th><th class="num">Cumpl.</th></tr></thead><tbody id="tbAdel"></tbody></table></div></div>
+      <div class="panel"><h2>Atraso crítico <small id="nCrit"></small></h2><p class="ayuda">Retrasados (más días de atraso que la tolerancia) o con días registrados después del día límite.</p><div class="tabla-wrap" style="max-height:300px"><table><thead><tr><th>PDV</th><th>Ciudad</th><th>Estado</th><th class="num">Atraso (d)</th><th class="num">Cumpl.</th><th class="num">Días tarde</th></tr></thead><tbody id="tbCrit"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section data-p="geo" hidden>
+    <div class="g2">
+      <div class="panel"><h2>Cumplimiento por región</h2><div id="chReg"></div></div>
+      <div class="panel"><h2>Resumen por región</h2><div class="tabla-wrap"><table><thead><tr><th>Región</th><th class="num">PDVs</th><th>Cumplimiento</th><th class="num">Completados</th><th class="num">En curso</th><th class="num">Retrasados</th><th class="num">Fuera de plazo</th></tr></thead><tbody id="tbReg"></tbody></table></div></div>
+    </div>
+    <div class="panel"><h2>Resumen por ciudad</h2><div class="tabla-wrap"><table><thead><tr><th>Ciudad</th><th>Región</th><th class="num">PDVs</th><th>Cumplimiento</th><th class="num">Completados</th><th class="num">Retrasados</th><th class="num">Fuera de plazo</th></tr></thead><tbody id="tbCiu"></tbody></table></div></div>
+  </section>
+
+  <section data-p="coord" hidden>
+    <p class="ayuda">Ordenados de menor a mayor cumplimiento. Clic en un coordinador para filtrar sus PDVs.</p>
+    <div class="g2">
+      <div class="panel"><h2>Coordinadores regionales</h2><div class="tabla-wrap"><table><thead><tr><th>Coordinador</th><th class="num">PDVs</th><th>Cumplimiento</th><th class="num">Completados</th><th class="num">Retrasados</th><th class="num">Fuera de plazo</th></tr></thead><tbody id="tbCR"></tbody></table></div></div>
+      <div class="panel"><h2>Coordinadores zonales</h2><div class="tabla-wrap"><table><thead><tr><th>Coordinador</th><th class="num">PDVs</th><th>Cumplimiento</th><th class="num">Completados</th><th class="num">Retrasados</th><th class="num">Fuera de plazo</th></tr></thead><tbody id="tbCZ"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section data-p="hitos" hidden>
+    <p class="ayuda">Meses consecutivos con cumplimiento ≥ <strong id="txtUmbral"></strong> (hasta 12 meses atrás). Si el mes sigue abierto y todavía no llega al umbral, la racha no se rompe: queda <em>en riesgo</em>.</p>
+    <div class="racha-top" id="rachaTop"></div>
+    <p class="ayuda" id="txtRachas"></p>
+    <div class="panel"><div class="tabla-wrap"><table><thead><tr><th>PDV</th><th>Ciudad</th><th>Marca</th><th class="num">Cumpl. mes</th><th class="num">Racha</th><th class="num">Racha previa</th><th>Situación</th></tr></thead><tbody id="tbRachas"></tbody></table></div></div>
+  </section>
+
+  <section data-p="pdvs" hidden>
+    <div class="panel"><p class="ayuda">Clic en una columna para ordenar y en una fila para ver la línea de tiempo del PDV. <span class="baja">*</span> = tiene días hechos después del día límite, que no cuentan.</p>
+      <div class="tabla-wrap" style="max-height:620px"><table><thead><tr id="thPdv"></tr></thead><tbody id="tbPdv"></tbody></table></div></div>
+  </section>
+
+  <section data-p="dup" hidden>
+    <p class="ayuda">PDVs con más de un cronograma en el mes. Mientras nadie elija, se usa el más reciente. El que elijas se usa en todo el tablero, las alertas y los correos.</p>
+    <div id="listaDup"></div>
+  </section>
+
+  <section data-p="alertas" hidden>
+    <div class="aviso" id="avisoVentana"></div>
+    <div class="kpis" id="kpisAl"></div>
+    <div class="g2">
+      <div class="panel"><h2>Zonas según alertas <small id="txtAgr"></small></h2><div class="tabla-wrap" style="max-height:320px"><table><thead><tr><th>Zona</th><th class="num">PDVs</th><th class="num">Rojo</th><th class="num">Ámbar</th><th class="num">Verde</th><th>Color de la zona</th></tr></thead><tbody id="tbZonas"></tbody></table></div></div>
+      <div class="panel"><h2>Alertas por coordinador zonal</h2><div class="tabla-wrap" style="max-height:320px"><table><thead><tr><th>Coordinador</th><th class="num">PDVs</th><th class="num">Rojo</th><th class="num">Ámbar</th><th class="num">Fuera de plazo</th><th></th></tr></thead><tbody id="tbAlCoord"></tbody></table></div></div>
+    </div>
+    <div class="panel"><h2>PDV priorizados</h2>
+      <div class="filtros" style="padding:8px 0;border:0;margin:0">
+        <label class="c">Nivel<select id="fNivel"><option value="">Todos</option><option value="rojo">Rojo</option><option value="ambar">Ámbar</option><option value="verde">Verde</option><option value="ref">Referencia</option><option value="sin">Sin alerta</option></select></label>
+      </div>
+      <div class="tabla-wrap" style="max-height:560px"><table><thead><tr><th>Nivel</th><th>PDV</th><th>Zona</th><th>Coord. zonal</th><th>3 meses</th><th class="num">Meses con atraso</th><th class="num">Atraso prom. (d)</th><th>Motivo</th><th>Acción</th><th>Notificado</th></tr></thead><tbody id="tbAl"></tbody></table></div>
+    </div>
+    <div class="panel"><h2>Registro de notificaciones</h2><div class="tabla-wrap" style="max-height:240px"><table><thead><tr><th>Fecha</th><th>Destinatario</th><th>PDVs incluidos</th><th>Usuario</th></tr></thead><tbody id="tbNotif"></tbody></table></div></div>
+  </section>
+
+  <section data-p="config" hidden>
+    <div class="g2">
+      <div class="panel"><h2>Semáforo y rachas</h2>
+        <div class="cfg-grid">
+          <label class="c">Tolerancia (días de atraso leve)<input type="number" min="0" max="10" id="cTol"></label>
+          <label class="c">Día límite del mes<input type="number" min="10" max="31" id="cLim"></label>
+          <label class="c">Umbral de racha (%)<input type="number" min="50" max="100" id="cRacha"></label>
+        </div>
+        <p class="ayuda" style="margin-top:8px">0 días de atraso = al día · 1 a tolerancia = atraso leve · más = retrasado · días marcados después del día límite = fuera de plazo (no cuentan).</p>
+      </div>
+      <div class="panel"><h2>Correos a los PDVs</h2>
+        <div style="margin-bottom:8px"><span class="c" style="font-size:12px;color:var(--ink2)">Modo de envío</span><br><span class="seg" id="segModo"><button data-m="apagado">Apagado</button><button data-m="prueba">Prueba</button><button data-m="activo">Activo</button></span></div>
+        <div class="cfg-grid">
+          <label class="c">Días de seguimiento de avance<input id="cAvance" placeholder="6, 12, 18"></label>
+          <label class="c">Día del cierre cíclico<input type="number" min="1" max="31" id="cCiclico"></label>
+          <label class="c">Día del resumen de cierre<input type="number" min="1" max="31" id="cCierre"></label>
+          <label class="c">Hora de envío<input type="time" id="cHora"></label>
+        </div>
+        <label class="c" style="margin-top:8px">Correos de prueba (separados por «;»)<input id="cPrueba"></label>
+        <label class="c" style="margin-top:8px">Copia (CC) en modo activo<input id="cCC"></label>
+        <label class="c" style="margin-top:8px">Mensaje adicional del aviso de cíclico<textarea id="cExtra"></textarea></label>
+      </div>
+      <div class="panel"><h2>Parámetros de alertas</h2>
+        <div class="cfg-grid">
+          <label class="c">Meses con atraso para Rojo (de 3)<input type="number" min="1" max="3" id="aRojoM"></label>
+          <label class="c">Meses con atraso para Ámbar<input type="number" min="1" max="3" id="aAmbarM"></label>
+          <label class="c">Umbral de días<select id="aModo"><option value="fijo">Fijo</option><option value="auto">Automático (promedio / +1 desv.)</option></select></label>
+          <label class="c">Atraso prom. Rojo (días)<input type="number" step=".5" min="0" id="aRojoD"></label>
+          <label class="c">Atraso prom. Ámbar (días)<input type="number" step=".5" min="0" id="aAmbarD"></label>
+          <label class="c">Criterio de mes con atraso<select id="aCrit"><option value="estado">Solo por estado</option><option value="estado_o_dias">Estado o días de atraso</option></select></label>
+          <label class="c">Abandono: días sin actividad antes del límite<input type="number" min="0" id="aAband"></label>
+          <label class="c">Meses con abandono → Ámbar (0 = no)<input type="number" min="0" max="3" id="aAbAm"></label>
+          <label class="c">Meses con abandono → Rojo (0 = no)<input type="number" min="0" max="3" id="aAbRo"></label>
+          <label class="c">Días saltados → Ámbar (0 = no)<input type="number" min="0" id="aSalto"></label>
+          <label class="c">Adelanto alto (días)<input type="number" min="0" id="aAdel"></label>
+          <label class="c">Agrupar zonas por<select id="aAgr"><option value="region">Región</option><option value="ciudad">Ciudad</option><option value="zonal">Coord. zonal</option></select></label>
+          <label class="c">Zona en rojo con ≥ N PDV rojos<input type="number" min="1" id="aZonaN"></label>
+          <label class="c">Zona en ámbar si % rojo+ámbar ≥<input type="number" min="0" max="100" id="aZonaP"></label>
+        </div>
+        <div class="err" id="errCfg"></div>
+      </div>
+      <div class="panel"><h2>Calendario y envíos de este mes</h2><div class="tabla-wrap" style="max-height:280px"><table><thead><tr><th>Fecha</th><th>Correo</th><th>Qué pasa con el modo actual</th></tr></thead><tbody id="tbCal"></tbody></table></div></div>
+    </div>
+    <div class="panel"><h2>Vista previa del correo</h2>
+      <div class="filtros" style="border:0;padding:0 0 10px;margin:0">
+        <label class="c">Correo<select id="pTipo"><option value="avance">Seguimiento de avance</option><option value="ciclico">Aviso de cierre cíclico</option><option value="cierre">Resumen de cierre</option></select></label>
+        <label class="c">PDV<select id="pPdv"></select></label>
+      </div>
+      <div id="prevCorreo"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="btnCfgDef">Valores por defecto</button><button class="btn pri" id="btnCfgOk">Guardar y recalcular</button></div>
+  </section>
+</main>
+
+<div class="dlg-fondo" id="dlgPdv"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tPdv">
+  <h3 id="tPdv"></h3><div id="cuerpoPdv"></div>
+  <div class="pie"><button class="btn" id="btnCsvPdv">Descargar detalle (CSV)</button><button class="btn pri" data-cerrar>Cerrar</button></div>
+</div></div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ═════════ Utilidades ═════════ */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const prom=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const r1=x=>Math.round(x*10)/10;
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const guardar=(k,v)=>{try{localStorage.setItem('demoCron.'+k,JSON.stringify(v))}catch(e){}};
+const leer=(k,d)=>{try{const v=localStorage.getItem('demoCron.'+k);return v?JSON.parse(v):d}catch(e){return d}};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.classList.remove('on');return}tip.innerHTML=t.dataset.tip;tip.classList.add('on');
+  tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'});
+
+/* ═════════ Configuración ═════════ */
+const CFG_DEF={tol:3,lim:24,racha:85,modo:'apagado',avance:[6,12,18],ciclico:21,cierre:27,hora:'07:30',prueba:'pruebas@ejemplo.com',cc:'',extra:'Recuerda dejar listos los productos de la sección asignada antes del conteo.',
+  al:{rojo_meses:3,ambar_meses:2,modo:'fijo',rojo_dias:10,ambar_dias:5,criterio:'estado',max_valido:25,abandono:4,aban_ambar:1,aban_rojo:2,salto_ambar:3,adel_alto:10,agr:'region',zona_n:3,zona_pct:25}};
+let cfg=leer('cfg',null)||JSON.parse(JSON.stringify(CFG_DEF));
+let eleccionDup=leer('dup',{});
+let notificaciones=leer('notif',[]);
+
+/* ═════════ Datos ficticios ═════════ */
+const NOM=['Lucía','Mateo','Valeria','Tomás','Renata','Bruno','Camila','Joaquín','Ximena','Gael','Antonia','Emilio','Paulina','Ramiro','Noelia','Fabián','Abril','Simón','Bianca','Leandro'];
+const APE=['Arriaga','Belmonte','Calatrava','Echenique','Garmendia','Iturbe','Lizarazu','Murguía','Olaizola','Recalde','Sarasola','Tellechea','Urquiza','Zubiri','Aldecoa','Elizondo','Goicoechea','Larrañaga'];
+const REG={'Región Norte':['San Claro','Villa Roble'],'Región Costa':['Puerto Azul','Puerto Palma','Santa Luna'],'Región Centro':['Valle Sereno','Monte Real'],'Región Sur':['Río Dorado','Llano Verde'],'Región Oriente':['Villa Cedro','San Bonito'],'Región Insular':['Puerto Sol']};
+const R=rng(2026);
+const persona=()=>pick(R,APE)+' '+pick(R,APE)+' '+pick(R,NOM);
+const CREG=[persona(),persona(),persona()];
+const regiones=Object.keys(REG);
+const CZON=Array.from({length:8},persona);
+const HOY_REAL=new Date();
+const ANIO=HOY_REAL.getFullYear(),MESN=HOY_REAL.getMonth();
+const DIAS_MES=new Date(ANIO,MESN+1,0).getDate();
+const H_MESES=15; // meses de historia antes del actual
+function mesKey(k){const d=new Date(ANIO,MESN-k,1);return{a:d.getFullYear(),m:d.getMonth(),k}} // k=0 actual
+
+const PERFILES=[['disciplinado',.48],['irregular',.24],['tardio',.13],['adelantado',.09],['abandona',.06]];
+function perfil(){let x=R(),s=0;for(const [p,w] of PERFILES){s+=w;if(x<s)return p}return 'disciplinado'}
+const PDVS=[];
+(function(){const marcas=[['AL','ALFA',100],['BT','BETA',200],['GM','GAMMA',300]];let i=0;
+  regiones.forEach((rg,ri)=>{const n=[22,24,18,16,10,6][ri];for(let j=0;j<n;j++,i++){
+    const [p,mk,b]=marcas[i%3];const ciudad=REG[rg][j%REG[rg].length];
+    const sinCoord=R()<.06;
+    PDVS.push({pdv:p+(b+i+1),marca:mk,region:rg,ciudad,tipo:R()<.7?'posicion':'laboratorio',perfil:perfil(),
+      coord_regional:sinCoord?'':CREG[ri%3],coord_zonal:sinCoord?'':CZON[(ri*2+(j%2))%8],admin:persona(),nivel:pick(R,['A','B','C'])})}});
+})();
+
+/* Líneas del cronograma (mes actual) */
+function lineasCandidato(p,semilla,dn,inicio){
+  const r=rng(semilla),L=[];const corte=p.perfil==='abandona'?Math.floor(dn*(.35+r()*.3)):dn;
+  for(let i=1;i<=dn;i++){
+    const prog=inicio+i-1;let real=null;
+    if(i<=corte){
+      if(p.perfil==='disciplinado')real=prog+(r()<.1?1:0);
+      else if(p.perfil==='adelantado')real=inicio+Math.floor((i-1)/2);
+      else if(p.perfil==='irregular')real=prog+Math.floor(r()*4);
+      else if(p.perfil==='tardio')real=prog+2+Math.floor(r()*4)+Math.floor(i/4);
+      else real=prog+Math.floor(r()*2);
+    }
+    L.push({dia:i,prog,real,sku:20+Math.floor(r()*60)});
+  }
+  return L;
+}
+const CANDIDATOS={};
+PDVS.forEach((p,ix)=>{
+  const r=rng(500+ix),dn=p.tipo==='posicion'?12+Math.floor(r()*5):15+Math.floor(r()*5),ini=1+Math.floor(r()*3);
+  const c=[{id:9000+ix*3,ref:'CRON/'+p.pdv+'/'+String(MESN+1).padStart(2,'0'),dn,inicio:ini,fin:Math.min(DIAS_MES,ini+dn-1+Math.floor(r()*4)),creado:new Date(ANIO,MESN,ini-1,9,12).toISOString(),copia:false,L:lineasCandidato(p,700+ix,dn,ini)}];
+  if(ix%19===5){const dn2=dn+2;c.push({id:9001+ix*3,ref:c[0].ref+'-COPIA',dn:dn2,inicio:ini+1,fin:Math.min(DIAS_MES,ini+dn2+1),creado:new Date(ANIO,MESN,ini+1,15,40).toISOString(),copia:true,L:lineasCandidato({perfil:'irregular'},900+ix,dn2,ini+1)})}
+  CANDIDATOS[p.pdv]=c;
+});
+/* Historia mensual (k=1..H_MESES) por PDV */
+const HIST={};
+PDVS.forEach((p,ix)=>{
+  const r=rng(1200+ix);HIST[p.pdv]={};
+  for(let k=1;k<=H_MESES;k++){
+    const est=(m)=>m;let cumpl,estado,atraso,fuera=0,aband=false,salt=0,adel=0;
+    const x=r(),estac=(mesKey(k).m===11||mesKey(k).m===0)?-8:0;
+    if(p.perfil==='disciplinado'){cumpl=x<.9?100:88+r()*10;atraso=x<.9?0:r()*2}
+    else if(p.perfil==='adelantado'){cumpl=x<.85?100:92;atraso=0;adel=6+Math.floor(r()*9)}
+    else if(p.perfil==='irregular'){cumpl=x<.5?100:70+r()*28;atraso=1+r()*6;salt=r()<.3?1+Math.floor(r()*3):0}
+    else if(p.perfil==='tardio'){cumpl=x<.3?100:55+r()*40;atraso=4+r()*12;fuera=r()<.45?1+Math.floor(r()*4):0}
+    else{cumpl=x<.25?100:20+r()*50;atraso=5+r()*10;aband=cumpl<100&&r()<.7;salt=r()<.5?2+Math.floor(r()*3):0}
+    cumpl=Math.max(0,Math.min(100,cumpl+(cumpl<100?estac:0)));
+    if(fuera)estado='ATRASADO';else if(cumpl>=100)estado='COMPLETADO';else if(atraso<=cfg.tol)estado='ATRASO_LEVE';else estado='RETRASADO';
+    if(r()<.015)atraso=30+r()*20; // dato atípico que el sistema debe marcar
+    HIST[p.pdv][k]={cumpl:r1(cumpl),estado,atraso_prom:r1(atraso),fuera,aband,salt,adel};
+  }
+});
+
+/* ═════════ Cálculo del mes actual ═════════ */
+let H=leer('dia',Math.min(16,DIAS_MES));
+function candidatoVigente(pdv){const c=CANDIDATOS[pdv];const el=eleccionDup[pdv];return c.find(x=>x.id===el)||c.slice().sort((a,b)=>b.creado.localeCompare(a.creado))[0]}
+function clasificar(dn,real,atraso,fuera){
+  if(fuera>0)return 'ATRASADO';if(real>=dn)return 'COMPLETADO';if(atraso===0)return 'AL_DIA';if(atraso<=cfg.tol)return 'ATRASO_LEVE';return 'RETRASADO';
+}
+const nivelMedicion=c=>c>=80?'ACEPTABLE':c>=36?'MODERADO':c>=11?'INESTABLE':'CRITICO';
+function metricas(p,c,hoy){
+  const limite=Math.max(cfg.lim,c.fin),corte=cfg.avance.length?Math.max(...cfg.avance):null;
+  let real=0,fuera=0,tarde=0,delays=[],alCorte=0,erp=0,ultima=null;
+  const dias=c.L.map(l=>{
+    const hecha=l.real!==null&&l.real<=hoy;
+    let estado='pendiente',fp=false,dt=null;
+    if(hecha){erp++;dt=Math.max(0,l.real-l.prog);ultima=Math.max(ultima||0,l.real);
+      if(l.real>limite){fuera++;fp=true;estado='realizada'}else{real++;estado='realizada';if(dt>0)tarde++;delays.push(dt);if(corte&&l.real<=corte)alCorte++}}
+    else if(l.real!==null&&l.real===hoy+1)estado='en_proceso';
+    return{...l,estado,fp,dt};
+  });
+  const esperados=hoy>c.fin?c.dn:Math.max(0,Math.min(hoy-c.inicio,c.dn));
+  const atraso=real>=c.dn?0:Math.max(0,esperados-real);
+  const adel=Math.max(0,real-esperados);
+  const cumpl=r1(real/c.dn*100);
+  return{...p,c,ref:c.ref,dias_totales:c.dn,dias_realizados:real,dias_esperados:esperados,dias_atraso:atraso,dias_adelanto:adel,
+    dias_fuera_plazo:fuera,dias_tarde:tarde,dias_a_tiempo:real-tarde,atraso_promedio:r1(prom(delays)),cumplimiento_pct:cumpl,
+    cumplimiento_erp:r1(erp/c.dn*100),cumplimiento_corte:corte&&hoy>corte?r1(alCorte/c.dn*100):null,corte,
+    estado:clasificar(c.dn,real,atraso,fuera),medicion:nivelMedicion(cumpl),fecha_limite:limite,ultima,dias,
+    duplicados:CANDIDATOS[p.pdv].length,manual:!!eleccionDup[p.pdv],pendientes:c.dn-real};
+}
+let TODOS=[];
+function recalcular(){TODOS=PDVS.map(p=>metricas(p,candidatoVigente(p.pdv),H))}
+
+/* Historia + mes actual en una sola serie por PDV: k=0 actual */
+function registroMes(pdv,k){
+  if(k>0)return HIST[pdv][k]||null;
+  const x=TODOS.find(t=>t.pdv===pdv);
+  return{cumpl:x.cumplimiento_pct,estado:x.estado,atraso_prom:x.atraso_promedio,fuera:x.dias_fuera_plazo,adel:x.dias_adelanto,
+    aband:H>x.fecha_limite&&x.pendientes>0&&(x.ultima===null||x.fecha_limite-x.ultima>cfg.al.abandono),
+    salt:x.dias.filter(d=>d.estado==='pendiente'&&x.ultima&&d.prog<x.ultima).length};
+}
+const mesCerrado=()=>H>cfg.lim;
+
+/* ═════════ Filtros ═════════ */
+const F={};
+function filtrados(){
+  const q=$('#fBuscar').value.trim().toLowerCase();
+  return TODOS.filter(p=>(!F.tipo||p.tipo===F.tipo)&&(!F.marca||p.marca===F.marca)&&(!F.reg||p.region===F.reg)&&(!F.estado||p.estado===F.estado)
+    &&(!F.med||p.medicion===F.med)&&(!F.coord||p.coord_zonal===F.coord)&&(!F.creg||p.coord_regional===F.creg)&&(!F.ciudad||p.ciudad===F.ciudad)
+    &&(!$('#fDup').checked||p.duplicados>1)&&(!q||p.pdv.toLowerCase().includes(q)||p.ciudad.toLowerCase().includes(q)||p.region.toLowerCase().includes(q)));
+}
+const hayFiltro=()=>Object.values(F).some(Boolean)||$('#fBuscar').value.trim()||$('#fDup').checked;
+const ESTADOS={COMPLETADO:'Completado',AL_DIA:'Al día',ATRASO_LEVE:'Atraso leve',RETRASADO:'Retrasado',ATRASADO:'Fuera de plazo'};
+const ICON={COMPLETADO:'✓',AL_DIA:'●',ATRASO_LEVE:'!',RETRASADO:'▲',ATRASADO:'✕'};
+const badge=e=>`<span class="badge e-${e}">${ICON[e]} ${ESTADOS[e]}</span>`;
+(function(){
+  regiones.forEach(r=>$('#fReg').insertAdjacentHTML('beforeend',`<option>${r}</option>`));
+  Object.entries(ESTADOS).forEach(([k,v])=>$('#fEstado').insertAdjacentHTML('beforeend',`<option value="${k}">${v}</option>`));
+  CZON.forEach(c=>$('#fCoord').insertAdjacentHTML('beforeend',`<option>${esc(c)}</option>`));
+  $('#fMes').innerHTML=`<option>${MESL[MESN]} ${ANIO}</option>`;
+  const map={fTipo:'tipo',fMarca:'marca',fReg:'reg',fEstado:'estado',fMed:'med',fCoord:'coord'};
+  Object.entries(map).forEach(([id,k])=>$('#'+id).onchange=e=>{F[k]=e.target.value;pintar()});
+  $('#fBuscar').oninput=pintar;$('#fDup').onchange=pintar;
+  $('#btnLimpiar').onclick=()=>{Object.keys(F).forEach(k=>F[k]='');Object.keys(map).forEach(id=>$('#'+id).value='');$('#fBuscar').value='';$('#fDup').checked=false;pintar()};
+})();
+function filtrarPor(k,v){
+  if(k==='reg'){F.reg=v;$('#fReg').value=v}else if(k==='coord'){F.coord=v;$('#fCoord').value=v}else F[k]=v;
+  irA('pdvs');pintar();
+}
+
+/* ═════════ Agregados ═════════ */
+function zona(lista){
+  const n=lista.length,comp=lista.filter(p=>p.estado==='COMPLETADO').length;
+  return{total:n,cumpl:n?r1(prom(lista.map(p=>p.cumplimiento_pct))):0,comp,
+    enCurso:lista.filter(p=>p.estado==='AL_DIA'||p.estado==='ATRASO_LEVE').length,ret:lista.filter(p=>p.estado==='RETRASADO').length,
+    fuera:lista.filter(p=>p.dias_fuera_plazo>0).length};
+}
+function agrupar(lista,campo){const m={};lista.forEach(p=>{const k=p[campo]||'Sin coordinador';(m[k]=m[k]||[]).push(p)});
+  return Object.entries(m).map(([k,v])=>({nombre:k,...zona(v)})).sort((a,b)=>a.cumpl-b.cumpl)}
+
+/* ═════════ Gráficos SVG ═════════ */
+function chLinea(pts,{alto=200,umbral=null}={}){
+  const W=420,Hh=alto,pl=34,pr=10,pt=12,pb=24,w=W-pl-pr,h=Hh-pt-pb;
+  const vals=pts.map(p=>p.v).filter(v=>v!==null),min=Math.max(0,Math.floor((Math.min(...vals,umbral??100)-5)/10)*10),max=100;
+  const x=i=>pl+i*(w/(pts.length-1)),y=v=>pt+h-(v-min)/(max-min)*h;
+  let g='';for(let v=min;v<=max;v+=10)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`;
+  if(umbral!==null)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(umbral)}" y2="${y(umbral)}" stroke="var(--ink2)" stroke-dasharray="4 4"/><text x="${W-pr}" y="${y(umbral)-4}" text-anchor="end">meta ${umbral}%</text>`;
+  const d=pts.map((p,i)=>(i?'L':'M')+x(i)+','+y(p.v)).join('');
+  g+=`<path d="${d}" fill="none" stroke="var(--seq)" stroke-width="2"/>`;
+  pts.forEach((p,i)=>{g+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="${i===pts.length-1?5:3.5}" fill="${p.abierto?'var(--card)':'var(--seq)'}" stroke="var(--seq)" stroke-width="2"/>
+    <rect x="${x(i)-12}" y="${pt}" width="24" height="${h}" fill="transparent" data-tip="<b>${p.l}</b><br>${p.v}% de cumplimiento${p.abierto?'<br>(mes en curso)':''}"/>`;
+    if(i%2===0)g+=`<text x="${x(i)}" y="${Hh-6}" text-anchor="${i===pts.length-1?'end':'middle'}">${p.l}</text>`});
+  const u=pts[pts.length-1];g+=`<text x="${x(pts.length-1)-8}" y="${y(u.v)-9}" text-anchor="end" style="fill:var(--ink);font-weight:600">${u.v}%</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Tendencia mensual de cumplimiento">${g}</svg>`;
+}
+function chBarrasH(items,{max=null,pct=false}={}){
+  const W=420,fila=26,pl=118,pr=46,Hh=items.length*fila+6,w=W-pl-pr,M=max||Math.max(1,...items.map(i=>i.v));
+  let g='';items.forEach((it,i)=>{const y=i*fila+4,bw=it.v>0?Math.max(5,it.v/M*w):0;
+    g+=`<text x="${pl-8}" y="${y+15}" text-anchor="end" style="fill:var(--ink)">${esc(it.l)}</text>
+    ${bw?`<path d="M${pl},${y+4} h${bw-4} a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-${bw-4} z" fill="${it.c||'var(--seq)'}"/>`:''}
+    <text x="${pl+bw+6}" y="${y+15}" style="fill:var(--ink)">${it.v}${pct?'%':''}</text>
+    <rect x="0" y="${y}" width="${W}" height="${fila}" fill="transparent" data-tip="<b>${esc(it.l)}</b><br>${it.t||it.v}"/>`});
+  return `<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img">${g}</svg>`;
+}
+function chDona(items){
+  const tot=items.reduce((s,i)=>s+i.v,0)||1,R0=70,R1=44,cx=90,cy=90;let a=-Math.PI/2,g='';
+  items.filter(i=>i.v).forEach(it=>{const da=it.v/tot*Math.PI*2,a2=a+da,gap=items.filter(i=>i.v).length>1?.02:0;
+    const p=(r,an)=>[cx+r*Math.cos(an),cy+r*Math.sin(an)];const [x1,y1]=p(R0,a+gap),[x2,y2]=p(R0,a2-gap),[x3,y3]=p(R1,a2-gap),[x4,y4]=p(R1,a+gap),lg=da>Math.PI?1:0;
+    g+=`<path d="M${x1},${y1} A${R0},${R0} 0 ${lg} 1 ${x2},${y2} L${x3},${y3} A${R1},${R1} 0 ${lg} 0 ${x4},${y4}Z" fill="${it.c}" data-tip="<b>${it.l}</b><br>${it.v} PDV (${Math.round(it.v/tot*100)}%)"/>`;a=a2});
+  g+=`<text x="${cx}" y="${cy}" text-anchor="middle" style="font-size:22px;font-weight:700;fill:var(--ink)">${tot}</text><text x="${cx}" y="${cy+16}" text-anchor="middle">PDVs</text>`;
+  const ley=items.map(i=>`<span><i style="background:${i.c}"></i>${i.l}: <b style="color:var(--ink)">${i.v}</b></span>`).join('');
+  return `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 180 180" width="170" role="img" aria-label="Distribución por estado">${g}</svg><div class="leyenda" style="flex-direction:column;gap:6px">${ley}</div></div>`;
+}
+const COLOR_E={COMPLETADO:'var(--s-comp)',AL_DIA:'var(--s-dia)',ATRASO_LEVE:'var(--s-leve)',RETRASADO:'var(--s-ret)',ATRASADO:'var(--s-fue)'};
+const colorCumpl=v=>v>=90?'var(--s-comp)':v>=70?'var(--s-leve)':'var(--s-fue)';
+
+/* ═════════ Resumen ═════════ */
+function serieMensual(lista){
+  const out=[];for(let k=12;k>=0;k--){const mk=mesKey(k);const vals=lista.map(p=>registroMes(p.pdv,k)).filter(Boolean).map(r=>r.cumpl);
+    out.push({l:MES[mk.m]+' '+String(mk.a).slice(2),v:r1(prom(vals)),abierto:k===0&&!mesCerrado()})}return out;
+}
+function pintarResumen(L){
+  const z=zona(L),pct=n=>L.length?Math.round(n/L.length*100)+'%':'0%';
+  const adel=L.filter(p=>p.dias_adelanto>0).sort((a,b)=>b.dias_adelanto-a.dias_adelanto);
+  const kp=[['PDVs',L.length,`${L.filter(p=>p.tipo==='posicion').length} por posición · ${L.filter(p=>p.tipo==='laboratorio').length} por laboratorio`,'var(--acc)'],
+    ['Cumplimiento general',z.cumpl+'%',`día ${H} de ${DIAS_MES}`,'var(--acc)'],
+    ['Completados',z.comp,pct(z.comp),'var(--s-comp)'],['En curso',z.enCurso,'al día o atraso leve · '+pct(z.enCurso),'var(--s-dia)'],
+    ['Retrasados',z.ret,pct(z.ret),'var(--s-ret)'],['Fuera de plazo',z.fuera,'registraron después del día límite','var(--s-fue)'],
+    ['Adelantados',adel.length,pct(adel.length),'var(--s-comp)'],['Prom. días pendientes',r1(prom(L.map(p=>p.pendientes))),'por PDV','var(--s-leve)']];
+  $('#kpis').innerHTML=kp.map(([t,v,s,c])=>`<div class="kpi" style="border-top-color:${c}"><span>${t}</span><strong>${v}</strong><small>${s}</small></div>`).join('');
+  const s=serieMensual(L),act=s[12].v,ant=s[11].v,anio=s[0].v;
+  const q=Math.floor(MESN/3),qMeses=[];for(let k=0;k<=MESN%3;k++)qMeses.push(k);
+  const qAct=r1(prom(qMeses.map(k=>prom(L.map(p=>registroMes(p.pdv,k).cumpl))))),qPrev=r1(prom(qMeses.map(k=>prom(L.map(p=>registroMes(p.pdv,k+12).cumpl)))));
+  const sg=v=>(v>=0?'+':'')+r1(v)+' pts',cl=v=>v>=0?'sube':'baja',fl=v=>v>=0?'▲':'▼';
+  $('#comparativos').innerHTML=[['Vs. mes anterior',ant,act-ant],['Vs. mismo mes del año anterior',anio,act-anio],[`Promedio Q${q+1} vs. Q${q+1} del año anterior`,qPrev,qAct-qPrev,qAct]]
+    .map(([t,b,d,v])=>`<div class="kpi"><span>${t}</span><strong class="${cl(d)}">${fl(d)} ${sg(d)}</strong><small>${v!==undefined?'Actual '+v+'% · ':''}antes ${b}%</small></div>`).join('');
+  $('#chTend').innerHTML=chLinea(s,{umbral:cfg.racha});
+  $('#chEstados').innerHTML=chDona(Object.keys(ESTADOS).map(e=>({l:ESTADOS[e],v:L.filter(p=>p.estado===e).length,c:COLOR_E[e]})));
+  const MED=[['ACEPTABLE','Aceptable (80–100 %)','var(--s-comp)'],['MODERADO','Moderado (36–79 %)','var(--s-leve)'],['INESTABLE','Inestable (11–35 %)','var(--s-ret)'],['CRITICO','Crítico (0–10 %)','var(--s-fue)']];
+  $('#chMed').innerHTML=chBarrasH(MED.map(([k,l,c])=>({l:l.split(' (')[0],v:L.filter(p=>p.medicion===k).length,c,t:l+': '+L.filter(p=>p.medicion===k).length+' PDV'})));
+  $('#nAdel').textContent=adel.length+' PDV';
+  $('#tbAdel').innerHTML=adel.slice(0,25).map((p,i)=>`<tr class="click" data-pdv="${p.pdv}"><td>${i+1}</td><td><b>${p.pdv}</b></td><td>${p.ciudad}</td><td>${esc(p.coord_zonal||'—')}</td><td class="num sube"><b>+${p.dias_adelanto}</b>${p.dias_adelanto>=cfg.al.adel_alto?' ⚑':''}</td><td class="num">${p.dias_realizados}/${p.dias_esperados}</td><td class="num">${p.cumplimiento_pct}%</td></tr>`).join('')||'<tr><td colspan="7" class="ayuda">Ningún PDV va adelantado.</td></tr>';
+  const crit=L.filter(p=>p.estado==='RETRASADO'||p.estado==='ATRASADO').sort((a,b)=>b.dias_atraso-a.dias_atraso);
+  $('#nCrit').textContent=crit.length+' PDV';
+  $('#tbCrit').innerHTML=crit.map(p=>`<tr class="click" data-pdv="${p.pdv}"><td><b>${p.pdv}</b></td><td>${p.ciudad}</td><td>${badge(p.estado)}</td><td class="num baja"><b>${p.dias_atraso}</b></td><td class="num">${p.cumplimiento_pct}%</td><td class="num">${p.dias_tarde}</td></tr>`).join('')||'<tr><td colspan="6" class="ayuda">Sin PDVs en atraso crítico.</td></tr>';
+}
+
+/* ═════════ Región / coordinadores ═════════ */
+const celdaBarra=v=>`<span class="barra"><span style="width:${v}%;background:${colorCumpl(v)}"></span></span>${v}%`;
+function pintarGeo(L){
+  const reg=agrupar(L,'region');
+  $('#chReg').innerHTML=chBarrasH(reg.slice().sort((a,b)=>b.cumpl-a.cumpl).map(z=>({l:z.nombre,v:z.cumpl,c:colorCumpl(z.cumpl),t:`${z.cumpl}% · ${z.total} PDV · ${z.ret} retrasados`})),{max:100,pct:true})+
+    '<div class="leyenda"><span><i style="background:var(--s-comp)"></i>≥ 90 %</span><span><i style="background:var(--s-leve)"></i>70–89 %</span><span><i style="background:var(--s-fue)"></i>&lt; 70 %</span></div>';
+  $('#tbReg').innerHTML=reg.map(z=>`<tr class="click" data-filtro="reg" data-v="${esc(z.nombre)}"><td><b>${z.nombre}</b></td><td class="num">${z.total}</td><td>${celdaBarra(z.cumpl)}</td><td class="num">${z.comp}</td><td class="num">${z.enCurso}</td><td class="num">${z.ret}</td><td class="num">${z.fuera}</td></tr>`).join('');
+  const ciu=agrupar(L,'ciudad');
+  $('#tbCiu').innerHTML=ciu.map(z=>`<tr class="click" data-filtro="ciudad" data-v="${esc(z.nombre)}"><td><b>${z.nombre}</b></td><td>${PDVS.find(p=>p.ciudad===z.nombre).region}</td><td class="num">${z.total}</td><td>${celdaBarra(z.cumpl)}</td><td class="num">${z.comp}</td><td class="num">${z.ret}</td><td class="num">${z.fuera}</td></tr>`).join('');
+}
+function pintarCoord(L){
+  const f=(campo,filtro)=>agrupar(L,campo).map(z=>`<tr ${z.nombre!=='Sin coordinador'?`class="click" data-filtro="${filtro}" data-v="${esc(z.nombre)}"`:''}><td><b>${esc(z.nombre)}</b></td><td class="num">${z.total}</td><td>${celdaBarra(z.cumpl)}</td><td class="num">${z.comp}</td><td class="num">${z.ret}</td><td class="num">${z.fuera}</td></tr>`).join('');
+  $('#tbCR').innerHTML=f('coord_regional','creg');$('#tbCZ').innerHTML=f('coord_zonal','coord');
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-filtro]');if(t)filtrarPor(t.dataset.filtro,t.dataset.v);const p=e.target.closest('tr[data-pdv]');if(p)verPdv(p.dataset.pdv)});
+
+/* ═════════ Hitos ═════════ */
+function rachas(L){
+  const u=cfg.racha;return L.map(p=>{
+    let prev=0;for(let k=1;k<=12;k++){if(registroMes(p.pdv,k).cumpl>=u)prev++;else break}
+    const cur=p.cumplimiento_pct;let racha,en_riesgo=false,rota=false,anterior=prev;
+    if(cur>=u)racha=Math.min(12,prev+1);else if(!mesCerrado()){racha=prev;en_riesgo=prev>0}else{racha=0;rota=prev>0}
+    return{...p,racha,anterior,en_riesgo,rota};
+  }).sort((a,b)=>b.racha-a.racha||b.cumplimiento_pct-a.cumplimiento_pct);
+}
+function pintarHitos(L){
+  const rs=rachas(L);$('#txtUmbral').textContent=cfg.racha+' %';
+  $('#rachaTop').innerHTML=rs.filter(r=>r.racha>0&&!r.en_riesgo).slice(0,8).map(r=>`<div class="racha" data-pdv="${r.pdv}" onclick="verPdv('${r.pdv}')"><b>${r.racha}</b><span><strong style="color:var(--ink)">${r.pdv}</strong><br>${r.ciudad} · ${r.marca}<br>${r.cumplimiento_pct}% este mes</span></div>`).join('')||'<p class="ayuda">Ningún PDV tiene racha vigente.</p>';
+  $('#txtRachas').textContent=`${rs.filter(r=>r.en_riesgo).length} racha(s) en riesgo este mes · ${rs.filter(r=>r.rota).length} interrumpida(s).`;
+  $('#tbRachas').innerHTML=rs.map(r=>`<tr class="click" data-pdv="${r.pdv}"><td><b>${r.pdv}</b></td><td>${r.ciudad}</td><td>${r.marca}</td><td class="num">${r.cumplimiento_pct}%</td><td class="num"><b>${r.racha}</b></td><td class="num">${r.anterior}</td>
+    <td>${r.en_riesgo?'<span class="badge e-ATRASO_LEVE">! En riesgo</span>':r.rota?'<span class="badge e-ATRASADO">✕ Interrumpida</span>':r.racha>0?'<span class="badge e-COMPLETADO">✓ Vigente</span>':'—'}</td></tr>`).join('');
+}
+
+/* ═════════ Detalle por PDV ═════════ */
+const COLS=[['pdv','PDV'],['tipo','Tipo'],['ciudad','Ciudad'],['region','Región'],['marca','Marca'],['coord_zonal','Coord. zonal'],['cumplimiento_pct','Cumpl.',1],['dias_realizados','Real.',1],['pendientes','Pend.',1],['dias_atraso','Atraso',1],['dias_adelanto','Adel.',1],['cumplimiento_corte','Corte',1],['dias_tarde','Días tarde',1],['atraso_promedio','Atr. prom.',1],['medicion','Medición'],['estado','Estado']];
+let orden={k:'cumplimiento_pct',asc:true};
+function pintarPdvs(L){
+  $('#thPdv').innerHTML=COLS.map(([k,t,n])=>`<th class="ord ${n?'num':''}" data-ord="${k}">${t}${orden.k===k?(orden.asc?' ▲':' ▼'):''}</th>`).join('');
+  const s=L.slice().sort((a,b)=>{const x=a[orden.k]??-1,y=b[orden.k]??-1;return(x>y?1:x<y?-1:0)*(orden.asc?1:-1)});
+  $('#tbPdv').innerHTML=s.map(p=>`<tr class="click" data-pdv="${p.pdv}"><td><b>${p.pdv}</b>${p.duplicados>1?` <span class="badge e-ATRASO_LEVE" title="${p.duplicados} cronogramas este mes">${p.duplicados} cron.${p.manual?' ✓':''}</span>`:''}</td>
+    <td>${p.tipo==='posicion'?'Posición':'Laboratorio'}</td><td>${p.ciudad}</td><td>${p.region}</td><td>${p.marca}</td><td>${esc(p.coord_zonal||'—')}</td>
+    <td class="num">${p.cumplimiento_pct}%${p.dias_fuera_plazo?`<span class="baja" title="${p.dias_fuera_plazo} día(s) después del día ${p.fecha_limite} no cuentan (ERP: ${p.cumplimiento_erp}%)"> *</span>`:''}</td>
+    <td class="num">${p.dias_realizados}/${p.dias_totales}</td><td class="num">${p.pendientes}</td><td class="num">${p.dias_atraso}</td><td class="num">${p.dias_adelanto?'+'+p.dias_adelanto:'—'}</td>
+    <td class="num">${p.cumplimiento_corte!==null?p.cumplimiento_corte+'%':'—'}</td><td class="num">${p.dias_tarde}</td><td class="num">${p.atraso_promedio}</td><td>${p.medicion[0]+p.medicion.slice(1).toLowerCase()}</td><td>${badge(p.estado)}</td></tr>`).join('')
+    ||'<tr><td colspan="16" class="ayuda" style="padding:20px">Ningún PDV coincide con los filtros.</td></tr>';
+}
+$('#thPdv').onclick=e=>{const t=e.target.closest('[data-ord]');if(!t)return;orden={k:t.dataset.ord,asc:orden.k===t.dataset.ord?!orden.asc:true};pintar()};
+
+let pdvAbierto=null;
+function verPdv(cod){
+  const p=TODOS.find(x=>x.pdv===cod);pdvAbierto=p;
+  $('#tPdv').innerHTML=`${p.pdv} <small class="ayuda">${p.ciudad} · ${p.marca} · ${p.tipo==='posicion'?'por posición':'por laboratorio'}</small>`;
+  const ev=[];for(let d=p.c.inicio;d<=Math.min(H,p.c.fin);d++){ev.push({l:'Día '+d,v:r1(p.dias.filter(x=>x.estado==='realizada'&&!x.fp&&x.real<=d).length/p.c.dn*100||0)})}
+  const ev2=[];for(let d=p.c.inicio;d<=Math.min(H,p.c.fin);d++){ev2.push(r1(Math.min(p.c.dn,d-p.c.inicio)/p.c.dn*100))}
+  const meses=[];for(let k=11;k>=0;k--){const mk=mesKey(k);const r=registroMes(p.pdv,k);meses.push({l:MES[mk.m],v:r.cumpl,c:colorCumpl(r.cumpl),t:`${MES[mk.m]} ${mk.a}: ${r.cumpl}% · ${ESTADOS[r.estado]||r.estado}`})}
+  let linea='<p class="ayuda">Todavía no hay días transcurridos.</p>';
+  if(ev.length>1){
+    const W=420,Hh=200,pl=34,pr=10,pt=12,pb=24,w=W-pl-pr,h=Hh-pt-pb,x=i=>pl+i*(w/(ev.length-1)),y=v=>pt+h-v/100*h;
+    let g='';[0,25,50,75,100].forEach(v=>g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`);
+    g+=`<path d="${ev2.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('')}" fill="none" stroke="var(--ink2)" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+    g+=`<path d="${ev.map((p2,i)=>(i?'L':'M')+x(i)+','+y(p2.v)).join('')}" fill="none" stroke="var(--seq)" stroke-width="2"/>`;
+    ev.forEach((p2,i)=>{g+=`<rect x="${x(i)-6}" y="${pt}" width="12" height="${h}" fill="transparent" data-tip="<b>${p2.l}</b><br>Real: ${p2.v}%<br>Esperado: ${ev2[i]}%"/>`;if(i%3===0)g+=`<text x="${x(i)}" y="${Hh-6}" text-anchor="middle">${p2.l.replace('Día ','')}</text>`});
+    linea=`<svg class="chart" viewBox="0 0 ${W} ${Hh}">${g}</svg><div class="leyenda"><span><i style="background:var(--seq)"></i>Realizado</span><span><i style="background:var(--ink2)"></i>Esperado (línea punteada)</span></div>`;
+  }
+  const ld={realizada:'Realizado',pendiente:'Pendiente',en_proceso:'En proceso'};
+  $('#cuerpoPdv').innerHTML=`<div class="kpis">
+    <div class="kpi"><span>Cumplimiento</span><strong>${p.cumplimiento_pct}%</strong><small>${p.dias_realizados} de ${p.dias_totales} días · esperados ${p.dias_esperados}${p.dias_adelanto?` · <b class="sube">+${p.dias_adelanto} adelantado</b>`:''}</small></div>
+    <div class="kpi"><span>Estado</span><strong style="font-size:16px">${badge(p.estado)}</strong><small>atraso ${p.dias_atraso} día(s)</small></div>
+    <div class="kpi"><span>Días hechos tarde</span><strong>${p.dias_tarde}</strong><small>de ${p.dias_realizados} realizados · atraso prom. ${p.atraso_promedio} d</small></div>
+    ${p.cumplimiento_corte!==null?`<div class="kpi"><span>Al corte (día ${p.corte})</span><strong>${p.cumplimiento_corte}%</strong></div>`:''}</div>
+    <p class="ayuda">Coord. zonal: <b>${esc(p.coord_zonal||'—')}</b> · Coord. regional: <b>${esc(p.coord_regional||'—')}</b> · Administrador: <b>${esc(p.admin)}</b> · Nivel ${p.nivel}<br>${p.ref} · del día ${p.c.inicio} al ${p.c.fin} · día límite ${p.fecha_limite}${p.duplicados>1?` · <b>tiene ${p.duplicados} cronogramas este mes</b>`:''}</p>
+    ${p.dias_fuera_plazo?`<div class="aviso warn">${p.dias_fuera_plazo} día(s) se marcaron como realizados después del día límite: no cuentan y el PDV queda fuera de plazo. Según el ERP tendría ${p.cumplimiento_erp}%.</div>`:''}
+    <div class="g2"><div class="panel"><h2>Línea de tiempo del mes</h2>${linea}</div><div class="panel"><h2>Últimos 12 meses</h2>${chBarrasH(meses,{max:100,pct:true})}</div></div>
+    <div class="tabla-wrap" style="max-height:260px"><table><thead><tr><th class="num">Día</th><th>Programado</th><th class="num">SKUs</th><th>Estado</th><th>Realizado el</th><th class="num">Días tarde</th></tr></thead><tbody>
+    ${p.dias.map(d=>`<tr><td class="num">${d.dia}</td><td>${String(d.prog).padStart(2,'0')}/${String(MESN+1).padStart(2,'0')}</td><td class="num">${d.sku}</td><td>${ld[d.estado]}${d.fp?' <span class="badge e-ATRASADO">✕ Fuera de plazo</span>':''}</td><td>${d.estado==='realizada'?String(d.real).padStart(2,'0')+'/'+String(MESN+1).padStart(2,'0'):'—'}</td><td class="num ${d.dt>0?'baja':''}">${d.dt??'—'}</td></tr>`).join('')}</tbody></table></div>`;
+  abrirDlg();
+}
+window.verPdv=verPdv;
+function abrirDlg(){$('#dlgPdv').classList.add('on');$('#dlgPdv [data-cerrar]').focus()}
+$('#dlgPdv').onclick=e=>{if(e.target.id==='dlgPdv'||e.target.closest('[data-cerrar]'))$('#dlgPdv').classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlgPdv').classList.remove('on')});
+
+/* ═════════ Duplicados ═════════ */
+function pintarDup(L){
+  const d=L.filter(p=>p.duplicados>1);$('#cDup').textContent=TODOS.filter(p=>p.duplicados>1).length;
+  $('#listaDup').innerHTML=d.map(p=>{const cs=CANDIDATOS[p.pdv],vig=candidatoVigente(p.pdv),rec=cs.slice().sort((a,b)=>b.creado.localeCompare(a.creado))[0];
+    return `<div class="panel"><h2>${p.pdv} <small>${p.ciudad}</small> ${p.manual?'<span class="badge e-COMPLETADO">✓ Elegido a mano</span>':'<span class="badge e-ATRASO_LEVE">! Automático (más reciente)</span>'}</h2>
+    <div class="tabla-wrap"><table><thead><tr><th></th><th>Referencia</th><th class="num">Días</th><th>Ventana</th><th class="num">Realizados</th><th class="num">Cumpl.</th><th>Copia</th><th>Creado</th></tr></thead><tbody>
+    ${cs.map(c=>{const m=metricas(p,c,H);return `<tr><td><input type="radio" name="dup-${p.pdv}" value="${c.id}" ${c.id===vig.id?'checked':''} aria-label="Usar ${c.ref}"></td><td>${c.ref}${c.id===rec.id?' <em>(más reciente)</em>':''}${c.id===vig.id?' <b>· en uso</b>':''}</td><td class="num">${c.dn}</td><td>día ${c.inicio} al ${c.fin}</td><td class="num">${m.dias_realizados}</td><td class="num">${m.cumplimiento_pct}%</td><td>${c.copia?'Sí':'No'}</td><td>${new Date(c.creado).toLocaleString('es')}</td></tr>`}).join('')}
+    </tbody></table></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">${p.manual?`<button class="btn peq" data-auto="${p.pdv}">Volver al automático</button>`:''}<button class="btn pri peq" data-usar="${p.pdv}">Usar el seleccionado</button></div></div>`}).join('')||'<p class="ayuda">No hay cronogramas duplicados con los filtros actuales.</p>';
+}
+$('#listaDup').onclick=e=>{
+  const u=e.target.closest('[data-usar]'),a=e.target.closest('[data-auto]');
+  if(u){const v=document.querySelector(`[name="dup-${u.dataset.usar}"]:checked`);eleccionDup[u.dataset.usar]=+v.value;guardar('dup',eleccionDup);recalcular();pintar();toast('Cronograma elegido; el tablero se recalculó')}
+  if(a){delete eleccionDup[a.dataset.auto];guardar('dup',eleccionDup);recalcular();pintar()}
+};
+
+/* ═════════ Alertas (evaluación de 3 meses) ═════════ */
+const ACCION={rojo:'Visitar',ambar:'Seguimiento',verde:'Notificar',ref:'Observar',sin:'—'};
+const NIV={rojo:'Rojo',ambar:'Ámbar',verde:'Verde',ref:'Referencia',sin:'Sin alerta'};
+const RANGO={rojo:0,ambar:1,verde:2,ref:3,sin:4};
+const atrasoEstado=e=>e==='RETRASADO'||e==='ATRASADO';
+const mesConAtraso=r=>atrasoEstado(r.estado)||r.fuera>0||(cfg.al.criterio==='estado_o_dias'&&r.atraso_prom>cfg.tol&&r.atraso_prom<=cfg.al.max_valido);
+const medio=v=>Math.max(.5,Math.floor(v*2+.5)/2);
+const desv=a=>{if(a.length<2)return 0;const m=prom(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+function evaluar(L){
+  const cong=mesCerrado(),W=cong?[2,1,0]:[3,2,1],P=cfg.al;
+  const filas=L.map(p=>{
+    let reinc=0,suma=0,n=0,fuera=0,salt=0,ab=[],con=[],atip=[],fp=[],puntos=[];
+    W.forEach(k=>{const r=registroMes(p.pdv,k),et=MES[mesKey(k).m];const a=mesConAtraso(r);
+      if(a){reinc++;con.push(et)}salt+=r.salt;if(r.aband)ab.push(et);fuera+=r.fuera;if(r.fuera)fp.push(et+' '+r.fuera+' d');
+      if(r.atraso_prom>P.max_valido)atip.push(et+' ('+r.atraso_prom+' d)');else{suma+=r.atraso_prom;n++}
+      puntos.push({et,c:atrasoEstado(r.estado)||r.fuera?'var(--n-rojo)':r.estado==='ATRASO_LEVE'?'var(--n-ambar)':'var(--n-verde)',t:`${et}: ${r.cumpl}% · ${ESTADOS[r.estado]}`})});
+    const rc=registroMes(p.pdv,0);
+    return{...p,reinc,prom:n?suma/n:null,fuera,salt,ab,con,atip,fp,puntos,rc};
+  });
+  const pr=filas.map(f=>f.prom).filter(v=>v>0),ad=cong?[]:filas.map(f=>f.rc.adel).filter(v=>v>0);
+  const th=P.modo==='auto'?{ambar:pr.length?medio(prom(pr)):P.ambar_dias,rojo:pr.length?medio(prom(pr)+desv(pr)):P.rojo_dias,adel:ad.length?medio(prom(ad)+desv(ad)):P.adel_alto}
+    :{ambar:P.ambar_dias,rojo:P.rojo_dias,adel:P.adel_alto};
+  th.rojo=Math.max(th.rojo,th.ambar);
+  filas.forEach(f=>{
+    let nivel='sin',why=[];const adAlto=!cong&&f.rc.adel>=th.adel;
+    const rM=f.reinc>=P.rojo_meses,rD=f.prom!==null&&f.prom>=th.rojo,rA=P.aban_rojo>0&&f.ab.length>=P.aban_rojo;
+    const aM=f.reinc>=P.ambar_meses,aD=f.prom!==null&&f.prom>=th.ambar,aS=P.salto_ambar>0&&f.salt>=P.salto_ambar,aA=P.aban_ambar>0&&f.ab.length>=P.aban_ambar;
+    if(rM||rD||rA)nivel='rojo';else if(aM||aD||aS||aA)nivel='ambar';else if(f.reinc>=1)nivel='verde';
+    else if(!cong&&mesConAtraso(f.rc)){nivel='ref';why.push('Atraso en el mes en curso (sin atraso en los meses evaluados)')}
+    if(f.reinc)why.push(`${f.reinc>=2?'Reincide':'Atraso en'} ${f.reinc}/3 (${f.con.join(', ')})`);
+    if(rD)why.push(`atraso prom. ${r1(f.prom)} d ≥ ${th.rojo}`);else if(aD)why.push(`atraso prom. ${r1(f.prom)} d ≥ ${th.ambar}`);
+    if(f.fp.length)why.push('fuera de plazo ('+f.fp.join(', ')+')');
+    if(f.salt)why.push(f.salt+' día(s) saltado(s)');
+    if(f.ab.length)why.push('abandonó el cronograma ('+f.ab.join(', ')+')');
+    if(adAlto){why.push(`adelanto alto ${f.rc.adel} d (revisar registro)`);if(nivel==='sin')nivel='verde'}
+    if(f.atip.length)why.push('revisar dato: '+f.atip.join(', '));
+    f.nivel=nivel;f.motivo=why.join(' + ')||'—';f.accion=ACCION[nivel]+(adAlto&&nivel!=='rojo'?' · informar a Auditoría':'');
+    f.notif=notificaciones.filter(x=>x.pdvs.includes(f.pdv)).length;
+  });
+  filas.sort((a,b)=>RANGO[a.nivel]-RANGO[b.nivel]||b.reinc-a.reinc||(b.prom||0)-(a.prom||0));
+  return{W,cong,th,filas};
+}
+function pintarAlertas(L){
+  const E=evaluar(L),P=cfg.al;
+  const et=E.W.map(k=>MES[mesKey(k).m]+' '+mesKey(k).a).join(', ');
+  $('#avisoVentana').innerHTML=E.cong?`El mes ya pasó su día límite (${cfg.lim}): se evalúan <b>${et}</b>.`:`El mes sigue abierto (día ${H}, límite ${cfg.lim}): se evalúan los 3 meses cerrados <b>${et}</b>; el mes actual se muestra solo como referencia.`;
+  const cnt=n=>E.filas.filter(f=>f.nivel===n).length;
+  $('#cAl').textContent=cnt('rojo')+cnt('ambar');
+  $('#kpisAl').innerHTML=[['rojo','Rojo','Visitar'],['ambar','Ámbar','Seguimiento'],['verde','Verde','Notificar'],['ref','Referencia','Observar']].map(([n,t,a])=>`<div class="kpi" style="border-top-color:var(--n-${n==='ref'?'verde':n})"><span>${t}</span><strong class="n-${n}">${cnt(n)}</strong><small>acción: ${a}</small></div>`).join('')+
+    `<div class="kpi"><span>Umbrales de atraso prom.</span><strong style="font-size:18px">${E.th.ambar} / ${E.th.rojo} d</strong><small>ámbar / rojo · ${P.modo==='auto'?'calculados':'fijos'}</small></div>`;
+  const campo={region:'region',ciudad:'ciudad',zonal:'coord_zonal'}[P.agr];$('#txtAgr').textContent='por '+{region:'región',ciudad:'ciudad',zonal:'coordinador zonal'}[P.agr];
+  const zs={};E.filas.forEach(f=>{const k=f[campo]||'Sin coordinador';(zs[k]=zs[k]||[]).push(f)});
+  $('#tbZonas').innerHTML=Object.entries(zs).map(([z,fs])=>{const ro=fs.filter(f=>f.nivel==='rojo').length,am=fs.filter(f=>f.nivel==='ambar').length,pct=(ro+am)/fs.length*100;
+    const col=ro>=P.zona_n?'rojo':pct>=P.zona_pct?'ambar':'verde';return{z,fs,ro,am,col,pct}}).sort((a,b)=>RANGO[a.col]-RANGO[b.col]||b.pct-a.pct)
+    .map(x=>`<tr><td><b>${esc(x.z)}</b></td><td class="num">${x.fs.length}</td><td class="num">${x.ro}</td><td class="num">${x.am}</td><td class="num">${x.fs.filter(f=>f.nivel==='verde').length}</td><td><span class="badge n-${x.col}"><i></i>${NIV[x.col]} · ${Math.round(x.pct)}% rojo+ámbar</span></td></tr>`).join('');
+  const cs={};E.filas.forEach(f=>{const k=f.coord_zonal||'Sin coordinador';(cs[k]=cs[k]||[]).push(f)});
+  $('#tbAlCoord').innerHTML=Object.entries(cs).sort((a,b)=>b[1].filter(f=>f.nivel==='rojo').length-a[1].filter(f=>f.nivel==='rojo').length).map(([c,fs])=>{const sel=fs.filter(f=>f.nivel==='rojo'||f.nivel==='ambar');
+    return `<tr><td><b>${esc(c)}</b></td><td class="num">${fs.length}</td><td class="num">${fs.filter(f=>f.nivel==='rojo').length}</td><td class="num">${fs.filter(f=>f.nivel==='ambar').length}</td><td class="num">${fs.filter(f=>f.fuera>0).length}</td>
+    <td>${c!=='Sin coordinador'&&sel.length?`<button class="btn peq" data-notif="${esc(c)}">Notificar (${sel.length})</button>`:''}</td></tr>`}).join('');
+  const fn=$('#fNivel').value;
+  $('#tbAl').innerHTML=E.filas.filter(f=>!fn||f.nivel===fn).map(f=>`<tr class="click" data-pdv="${f.pdv}"><td><span class="badge n-${f.nivel}"><i></i>${NIV[f.nivel]}</span></td><td><b>${f.pdv}</b></td><td>${esc(f[campo]||'—')}</td><td>${esc(f.coord_zonal||'—')}</td>
+    <td><span class="puntos">${f.puntos.map(p=>`<i style="background:${p.c}" data-tip="${esc(p.t)}"></i>`).join('')}</span></td><td class="num">${f.reinc}/3</td><td class="num">${f.prom!==null?r1(f.prom):'—'}</td>
+    <td style="white-space:normal;min-width:260px">${esc(f.motivo)}</td><td>${f.accion}</td><td>${f.notif?f.notif+' vez/veces':'—'}</td></tr>`).join('');
+  $('#tbNotif').innerHTML=notificaciones.map(n=>`<tr><td>${new Date(n.fecha).toLocaleString('es')}</td><td>${esc(n.dest)}</td><td style="white-space:normal">${n.pdvs.join(', ')}</td><td>auditor.demo</td></tr>`).join('')||'<tr><td colspan="4" class="ayuda">Sin notificaciones enviadas.</td></tr>';
+  return E;
+}
+$('#fNivel').onchange=pintar;
+$('#tbAlCoord').onclick=e=>{const b=e.target.closest('[data-notif]');if(!b)return;const E=evaluar(filtrados());
+  const pdvs=E.filas.filter(f=>(f.coord_zonal||'')===b.dataset.notif&&(f.nivel==='rojo'||f.nivel==='ambar')).map(f=>f.pdv);
+  notificaciones.unshift({fecha:new Date().toISOString(),dest:b.dataset.notif,pdvs});guardar('notif',notificaciones);pintar();toast('Notificación registrada (simulada)')};
+
+/* ═════════ Configuración ═════════ */
+function cargarCfg(){
+  $('#cTol').value=cfg.tol;$('#cLim').value=cfg.lim;$('#cRacha').value=cfg.racha;$('#cAvance').value=cfg.avance.join(', ');$('#cCiclico').value=cfg.ciclico;$('#cCierre').value=cfg.cierre;
+  $('#cHora').value=cfg.hora;$('#cPrueba').value=cfg.prueba;$('#cCC').value=cfg.cc;$('#cExtra').value=cfg.extra;
+  const a=cfg.al;$('#aRojoM').value=a.rojo_meses;$('#aAmbarM').value=a.ambar_meses;$('#aModo').value=a.modo;$('#aRojoD').value=a.rojo_dias;$('#aAmbarD').value=a.ambar_dias;
+  $('#aCrit').value=a.criterio;$('#aAband').value=a.abandono;$('#aAbAm').value=a.aban_ambar;$('#aAbRo').value=a.aban_rojo;$('#aSalto').value=a.salto_ambar;$('#aAdel').value=a.adel_alto;$('#aAgr').value=a.agr;$('#aZonaN').value=a.zona_n;$('#aZonaP').value=a.zona_pct;
+  $$('#segModo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===cfg.modo));
+  $('#pPdv').innerHTML=TODOS.map(p=>`<option>${p.pdv}</option>`).join('');
+}
+$('#segModo').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#segModo button').forEach(x=>x.setAttribute('aria-pressed',x===b));pintarCalendario(b.dataset.m)};
+const correoOk=s=>!s.trim()||s.split(';').map(x=>x.trim()).filter(Boolean).every(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+$('#btnCfgOk').onclick=()=>{
+  const n=id=>Number($('#'+id).value),err=[];
+  const avance=$('#cAvance').value.split(/[,;\s]+/).filter(Boolean).map(Number);
+  if(avance.some(d=>!Number.isInteger(d)||d<1||d>31))err.push('Los días de avance deben ser números del 1 al 31.');
+  if(n('aAmbarD')>n('aRojoD'))err.push('El umbral ámbar debe ser menor o igual al rojo.');
+  if(!correoOk($('#cPrueba').value)||!correoOk($('#cCC').value))err.push('Revisa el formato de los correos (separados por «;»).');
+  if([ 'cTol','cLim','cRacha','aRojoD','aAmbarD','aAband','aSalto','aAdel','aZonaN','aZonaP'].some(id=>n(id)<0))err.push('No se aceptan valores negativos.');
+  if(err.length){$('#errCfg').textContent=err.join(' ');return}$('#errCfg').textContent='';
+  Object.assign(cfg,{tol:n('cTol'),lim:n('cLim'),racha:n('cRacha'),avance:[...new Set(avance)].sort((a,b)=>a-b),ciclico:n('cCiclico'),cierre:n('cCierre'),hora:$('#cHora').value,
+    prueba:$('#cPrueba').value.trim(),cc:$('#cCC').value.trim(),extra:$('#cExtra').value,modo:$('#segModo [aria-pressed=true]').dataset.m});
+  Object.assign(cfg.al,{rojo_meses:n('aRojoM'),ambar_meses:n('aAmbarM'),modo:$('#aModo').value,rojo_dias:n('aRojoD'),ambar_dias:n('aAmbarD'),criterio:$('#aCrit').value,abandono:n('aAband'),
+    aban_ambar:n('aAbAm'),aban_rojo:n('aAbRo'),salto_ambar:n('aSalto'),adel_alto:n('aAdel'),agr:$('#aAgr').value,zona_n:n('aZonaN'),zona_pct:n('aZonaP')});
+  guardar('cfg',cfg);recalcular();pintar();toast('Configuración guardada; tablero y alertas recalculados');
+};
+$('#btnCfgDef').onclick=()=>{cfg=JSON.parse(JSON.stringify(CFG_DEF));guardar('cfg',cfg);cargarCfg();recalcular();pintar()};
+function pintarCalendario(modo=cfg.modo){
+  const ev=[];cfg.avance.forEach(d=>ev.push([d,'Seguimiento de avance']));ev.push([cfg.ciclico-1,'Aviso de cierre cíclico']);ev.push([cfg.cierre,'Resumen de cierre']);
+  const que={apagado:'No sale ningún correo',prueba:`Sale una muestra por resultado a ${esc(cfg.prueba||'(sin correos de prueba)')}`,activo:`Sale a ${TODOS.length} PDVs${cfg.cc?' con copia a '+esc(cfg.cc):''}`}[modo];
+  $('#tbCal').innerHTML=ev.filter(([d])=>d>=1&&d<=DIAS_MES).sort((a,b)=>a[0]-b[0]).map(([d,t])=>`<tr><td>${String(d).padStart(2,'0')}/${String(MESN+1).padStart(2,'0')} ${cfg.hora}${d<H?' <span class="ayuda">(pasado)</span>':''}</td><td>${t}</td><td>${que}</td></tr>`).join('');
+}
+function pintarCorreo(){
+  const p=TODOS.find(x=>x.pdv===$('#pPdv').value)||TODOS[0],t=$('#pTipo').value;
+  const fila=(k,v)=>`<tr><th style="text-align:left">${k}</th><td>${v}</td></tr>`;
+  let cuerpo;
+  if(t==='avance')cuerpo=`<h4>Seguimiento de su cronograma de inventario · día ${H}</h4><p>Hola equipo ${p.pdv}, este es el avance de su cronograma de ${MESL[MESN]}:</p>
+    <table>${fila('Días realizados',p.dias_realizados+' de '+p.dias_totales)}${fila('Días que ya deberían estar hechos',p.dias_esperados)}${fila('Cumplimiento',p.cumplimiento_pct+'%')}${fila('Estado',ESTADOS[p.estado])}</table>
+    <p>${p.estado==='RETRASADO'?'<b>Van retrasados:</b> pónganse al día antes del día '+cfg.lim+'.':p.estado==='ATRASO_LEVE'?'Tienen un atraso leve; recupérenlo esta semana.':'¡Buen ritmo! Sigan así.'}</p>`;
+  else if(t==='ciclico')cuerpo=`<h4>Mañana es el cierre cíclico (día ${cfg.ciclico})</h4><p>Hola equipo ${p.pdv}: les recordamos que mañana se cierra el inventario cíclico.</p><p>${esc(cfg.extra)}</p><p>Días pendientes hoy: <b>${p.pendientes}</b>.</p>`;
+  else{const corte=p.cumplimiento_corte;cuerpo=`<h4>Resumen de cierre de ${MESL[MESN]}</h4><p>Hola equipo ${p.pdv}, este fue su resultado:</p>
+    <table>${fila('Cumplimiento final',p.cumplimiento_pct+'%')}${fila('Al corte (día '+(p.corte||'—')+')',corte!==null?corte+'%':'—')}${fila('Días hechos tarde',p.dias_tarde)}${fila('Días fuera de plazo',p.dias_fuera_plazo)}${fila('Medición',p.medicion)}</table>`}
+  $('#prevCorreo').innerHTML=`<div class="correo">${cuerpo}<p style="font-size:12px;color:#666;border-top:1px solid #ddd;padding-top:8px">No responda este mensaje. Para consultas escriba a auditoria@ejemplo.com · Mensaje de demostración con datos ficticios.</p></div>`;
+}
+$('#pTipo').onchange=pintarCorreo;$('#pPdv').onchange=pintarCorreo;
+
+/* ═════════ CSV ═════════ */
+function csv(nombre,filas){const t='﻿'+filas.map(f=>f.map(v=>{const s=String(v??'');return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('#btnCsv').onclick=()=>csv(`cronograma_${MES[MESN]}_${ANIO}.csv`,[COLS.map(c=>c[1]),...filtrados().map(p=>COLS.map(([k])=>p[k]))]);
+$('#btnCsvPdv').onclick=()=>{const p=pdvAbierto;csv(`detalle_${p.pdv}.csv`,[['Día','Programado','SKUs','Estado','Realizado','Días tarde','Fuera de plazo'],...p.dias.map(d=>[d.dia,d.prog,d.sku,d.estado,d.estado==='realizada'?d.real:'',d.dt??'',d.fp?'Sí':''])])};
+
+/* ═════════ Navegación y pintado ═════════ */
+let tab='resumen';
+function irA(t){tab=t;$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('[data-p]').forEach(s=>s.hidden=s.dataset.p!==t);if(t==='config'){cargarCfg();pintarCalendario();pintarCorreo()}}
+$$('nav.tabs button').forEach(b=>b.onclick=()=>{irA(b.dataset.tab);pintar()});
+function pintar(){
+  const L=filtrados();
+  $('#txtDia').textContent=`${H} de ${MESL[MESN]}${mesCerrado()?' · mes cerrado':''}`;
+  $('#cPdv').textContent=L.length;
+  $('#avisoFiltro').innerHTML=hayFiltro()?`<div class="aviso">Vista filtrada: ${L.length} de ${TODOS.length} PDVs — los indicadores y gráficos reflejan solo estos PDVs.${F.ciudad||F.creg?` <button class="btn peq" onclick="F.ciudad='';F.creg='';pintar()">Quitar filtro de ${F.ciudad?'ciudad':'coordinador regional'}</button>`:''}</div>`:'';
+  const pend=TODOS.filter(p=>p.duplicados>1&&!p.manual).length;
+  if(pend&&tab==='resumen')$('#avisoFiltro').insertAdjacentHTML('beforeend',`<div class="aviso warn">${pend} PDV(s) tienen más de un cronograma este mes y se está usando el más reciente. <button class="btn peq" onclick="irA('dup');pintar()">Revisar duplicados</button></div>`);
+  pintarResumen(L);pintarGeo(L);pintarCoord(L);pintarHitos(L);pintarPdvs(L);pintarDup(L);pintarAlertas(L);
+  if(tab==='config'){pintarCalendario();pintarCorreo()}
+}
+window.F=F;window.pintar=pintar;window.irA=irA;
+$('#simDia').max=DIAS_MES;$('#simDia').value=H;
+$('#simDia').oninput=e=>{H=+e.target.value;guardar('dia',H);recalcular();pintar()};
+recalcular();pintar();
+</script>
+</body>
+</html>

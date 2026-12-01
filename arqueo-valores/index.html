@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arqueo de valores · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F4; --surface:#FFFFFF; --surface-2:#F8FBF9; --line:#DCE5DF; --line-2:#C3D3C8;
+  --ink:#16241B; --ink-2:#4D5F53; --ink-3:#7A8B80;
+  --brand:#166534; --brand-2:#14532D; --brand-soft:#E6F2E9; --on-brand:#FFFFFF;
+  --adverse:#C42A10; --adverse-soft:#FDECE8; --ok:#1B7748; --ok-soft:#E4F3EB; --warn:#8F5600; --warn-soft:#FBF0DC;
+  --focus:#15803D; --shadow:0 1px 2px rgba(22,36,27,.06),0 4px 14px rgba(22,36,27,.05);
+  --r-sm:6px; --r:10px; --r-lg:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1712; --surface:#16211A; --surface-2:#1B281F; --line:#2C3C31; --line-2:#3C5243;
+    --ink:#E8F1EB; --ink-2:#A9BDB0; --ink-3:#83978A;
+    --brand:#86EFAC; --brand-2:#BBF7D0; --brand-soft:#143322; --on-brand:#0B1F12;
+    --adverse:#FF8A73; --adverse-soft:#3B1D18; --ok:#71D3A2; --ok-soft:#16301F; --warn:#F1B65E; --warn-soft:#33260E;
+    --focus:#86EFAC; --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1712; --surface:#16211A; --surface-2:#1B281F; --line:#2C3C31; --line-2:#3C5243;
+  --ink:#E8F1EB; --ink-2:#A9BDB0; --ink-3:#83978A;
+  --brand:#86EFAC; --brand-2:#BBF7D0; --brand-soft:#143322; --on-brand:#0B1F12;
+  --adverse:#FF8A73; --adverse-soft:#3B1D18; --ok:#71D3A2; --ok-soft:#16301F; --warn:#F1B65E; --warn-soft:#33260E;
+  --focus:#86EFAC; --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3","Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+
+/* Barra superior */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 20px;min-height:56px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--brand);letter-spacing:.02em}
+.marca b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--brand);color:var(--on-brand);font-size:15px}
+.ruta{color:var(--ink-3);font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ruta span:last-child{color:var(--ink);font-weight:500}
+.top .esp{flex:1}
+.chip-usuario{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:600;font-size:12px}
+
+/* Banner suave + barra de acciones */
+.hero{background:linear-gradient(120deg,var(--brand-soft),var(--surface) 70%);border-bottom:1px solid var(--line);padding:22px 24px 18px}
+.hero-in{max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.hero h1{margin:0;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+.hero p{margin:4px 0 0;color:var(--ink-2);max-width:62ch}
+.hero-datos{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--ink-2)}
+.hero-datos div strong{display:block;color:var(--ink);font-size:15px;font-weight:600}
+.actionbar{max-width:1440px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.actionbar .vista{display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1}
+.reloj{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.reloj strong{color:var(--ink);font-weight:600}
+.reloj.cerrado{border-color:var(--ok);color:var(--ok)}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 14px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:500;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.peligro{color:var(--adverse);border-color:currentColor;background:transparent}
+.btn.fant{border-color:transparent;background:transparent;color:var(--brand)}
+.btn.fant:hover{background:var(--brand-soft)}
+.btn.mini{min-height:32px;padding:4px 10px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Diseño en tres columnas */
+.lay{max-width:1440px;margin:0 auto;padding:6px 24px 48px;display:grid;grid-template-columns:232px minmax(0,1fr) 300px;gap:22px;align-items:start}
+.pasos{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);display:flex;flex-direction:column;gap:2px}
+.paso{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:var(--r-sm);cursor:pointer;color:var(--ink-2);min-height:44px}
+.paso:hover{background:var(--surface)}
+.paso.act{background:var(--surface);color:var(--ink);box-shadow:inset 3px 0 0 var(--brand)}
+.paso .num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1.5px solid var(--line-2);flex:none;color:var(--ink-3)}
+.paso.act .num{border-color:var(--brand);color:var(--brand)}
+.paso .txt{flex:1;min-width:0}
+.paso .txt b{display:block;font-weight:500;font-size:14px;line-height:1.25}
+.paso .txt small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-3)}
+.paso.off{opacity:.45}
+.est-ok{color:var(--ok)!important}.est-mal{color:var(--adverse)!important}.est-av{color:var(--warn)!important}
+
+/* Contenido */
+main{min-width:0}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:22px;margin-bottom:16px}
+.sec-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-h h2{margin:0;font-size:19px;font-weight:600;line-height:1.3}
+.sec-h p{margin:3px 0 0;color:var(--ink-2);font-size:14px;max-width:70ch}
+.codigo{font-size:12px;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+h3{font-size:15px;font-weight:600;margin:20px 0 10px}
+h3:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+.campo{display:flex;flex-direction:column;gap:5px;min-width:0}
+.campo>span{font-size:13px;font-weight:500;color:var(--ink-2)}
+.campo small{font-size:12px;color:var(--ink-3)}
+input[type=text],input[type=date],input[type=time],input:not([type]),select,textarea{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface-2)}
+textarea{min-height:76px;resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 22%,transparent);background:var(--surface)}
+input[disabled],select[disabled],textarea[disabled]{opacity:.75;cursor:not-allowed}
+.num-in{text-align:right}
+.auto{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)}
+.dato{min-height:40px;display:flex;align-items:center;padding:8px 11px;border-radius:var(--r-sm);background:var(--brand-soft);font-weight:600}
+
+/* Conteo por denominación */
+.conteo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.den{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.den-h{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+.den-r{display:grid;grid-template-columns:70px 1fr 104px;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line)}
+.den-r:last-of-type{border-bottom:0}
+.den-r label{font-weight:600}
+.den-r input{min-height:36px;text-align:right}
+.den-r output{text-align:right;color:var(--ink-2)}
+.den-f{display:flex;justify-content:space-between;padding:9px 12px;border-top:1px solid var(--line-2);background:var(--surface-2);font-weight:600}
+.total-ef{display:flex;justify-content:flex-end;gap:12px;align-items:baseline;margin-top:10px;font-size:14px;color:var(--ink-2)}
+.total-ef strong{font-size:20px;color:var(--ink)}
+
+/* Tablas editables */
+.tabla-w{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%}
+.ed th{background:var(--surface-2);font-size:12px;font-weight:600;color:var(--ink-2);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ed td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ed tr:last-child td{border-bottom:0}
+.ed td input,.ed td select{min-height:36px;padding:6px 8px;min-width:90px}
+.ed td.r{text-align:right;white-space:nowrap;padding-right:10px}
+.ed tfoot td{background:var(--surface-2);font-weight:600}
+.vacio{padding:16px;text-align:center;color:var(--ink-3);font-size:14px}
+
+/* Saldo del rubro */
+.saldo{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.saldo>div{padding:12px 14px;border-right:1px solid var(--line)}
+.saldo>div:last-child{border-right:0}
+.saldo small{display:block;font-size:12px;color:var(--ink-3)}
+.saldo strong{font-size:17px;font-weight:600}
+.saldo .fin{background:var(--surface-2)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok)}.b-mal{background:var(--adverse-soft);color:var(--adverse)}.b-av{background:var(--warn-soft);color:var(--warn)}.b-neu{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+
+.ind{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.ind div{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.ind small{font-size:12px;color:var(--ink-3);display:block}
+.ind strong{font-size:16px}
+.barra{height:6px;background:var(--surface-2);border-radius:3px;margin-top:6px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--brand);border-radius:3px}
+
+.alerta{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r);font-size:14px;margin-top:10px;border:1px solid}
+.alerta.mal{background:var(--adverse-soft);border-color:color-mix(in srgb,var(--adverse) 35%,transparent);color:var(--ink)}
+.alerta.mal svg{color:var(--adverse)}
+.alerta.av{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.alerta.av svg{color:var(--warn)}
+.alerta.inf{background:var(--brand-soft);border-color:color-mix(in srgb,var(--brand) 25%,transparent)}
+.alerta.inf svg{color:var(--brand)}
+
+/* Tarjeta de caja registradora */
+.caja{border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-top:14px;background:var(--surface)}
+.caja-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.caja-h h3{margin:0}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r-sm);overflow:hidden}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:block;padding:6px 12px;font-size:13px;min-height:34px;line-height:22px;border-right:1px solid var(--line-2)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--brand);color:var(--on-brand)}
+.seg input:focus-visible+span{outline:2px solid var(--focus);outline-offset:-2px}
+.ck-btns input[value=si]:checked+span{background:var(--ok);color:#fff}
+.ck-btns input[value=no]:checked+span{background:var(--adverse);color:#fff}
+.ck-btns input[value=na]:checked+span{background:var(--ink-3);color:#fff}
+
+/* Checklist */
+.ck-sec{border:1px solid var(--line);border-radius:var(--r-lg);margin-top:14px;overflow:hidden}
+.ck-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ck-h strong{font-size:15px}
+.ck-i{display:grid;grid-template-columns:30px 1fr auto;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:start}
+.ck-i:last-child{border-bottom:0}
+.ck-i .n{color:var(--ink-3);font-size:13px;padding-top:6px}
+.ck-i p{margin:5px 0 0;font-size:14px}
+.ck-i .hz{grid-column:2/4;display:flex;gap:8px;align-items:center}
+.ck-i .sug{font-size:12px;color:var(--brand);display:inline-flex;gap:4px;align-items:center;margin-top:4px}
+.ck-btns{display:flex;gap:0}
+.ck-btns .seg span{min-width:44px;text-align:center}
+
+/* Panel de cuadre */
+.cuadre{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px)}
+.cuadre .sec{padding:18px}
+.cq-total{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:12px}
+.cq-total small{font-size:13px;color:var(--ink-2)}
+.cq-total .grande{font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.02em;margin:2px 0 8px}
+.cq-par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cq-par div{border-radius:var(--r-sm);padding:8px 10px}
+.cq-par small{display:block;font-size:12px}
+.cq-par strong{font-size:15px}
+.cq-f{background:var(--adverse-soft)}.cq-f small,.cq-f strong{color:var(--adverse)}
+.cq-s{background:var(--warn-soft)}.cq-s small,.cq-s strong{color:var(--warn)}
+.eje{display:grid;grid-template-columns:1fr 2px 1fr;align-items:center;height:12px;margin:5px 0 2px}
+.eje i{display:block;height:8px;border-radius:2px}
+.eje .izq{justify-self:end;background:var(--adverse)}
+.eje .der{justify-self:start;background:var(--warn)}
+.eje .c{height:12px;background:var(--line-2)}
+.cq-r{padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.cq-r:last-child{border-bottom:0}
+.cq-r .l{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.cq-r .l span{color:var(--ink-2)}
+.cq-r .l b{font-weight:600}
+.cq-pie{font-size:12px;color:var(--ink-3);margin-top:10px}
+
+/* Resumen */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px}
+.kpi small{color:var(--ink-2);font-size:13px}
+.kpi strong{display:block;font-size:24px;font-weight:600;line-height:1.2;margin:4px 0 2px}
+.kpi p{margin:0;font-size:12px;color:var(--ink-3)}
+.rt th{background:var(--brand);color:#fff;font-size:12px;font-weight:600;padding:8px 10px;text-align:center}
+:root[data-theme="dark"] .rt th{color:var(--on-brand)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rt th{color:var(--on-brand)}}
+.rt td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.rt td.r{text-align:right;white-space:nowrap}
+.rt td.c{text-align:center}
+.rt tfoot td{font-weight:600;background:var(--surface-2)}
+.fm018 tr.fm-sec td{background:var(--brand-soft);vertical-align:middle;width:18%}
+.fm018 th{background:var(--surface-2)!important;color:var(--ink-2)!important;font-size:12px}
+.lista-al{display:flex;flex-direction:column;gap:8px}
+.al-i{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);align-items:start}
+.al-i p{margin:0;font-size:14px}
+.al-i small{color:var(--ink-3);font-size:12px}
+
+/* Hoja del acta: papel blanco siempre */
+.papel-w .acta{min-width:760px}
+.papel-w{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;overflow-x:auto}
+.acta{background:#fff;color:#000;width:100%;max-width:820px;margin:0 auto;padding:44px 52px;box-shadow:0 2px 12px rgba(0,0,0,.12);font-family:Arial,Helvetica,sans-serif;font-size:10pt;line-height:1.35;color-scheme:light}
+
+/* Modal y avisos */
+.modal-bg{position:fixed;inset:0;background:rgba(10,20,14,.55);display:grid;place-items:center;z-index:60;padding:20px}
+.modal{background:var(--surface);border-radius:var(--r-lg);max-width:460px;width:100%;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.modal h4{margin:0 0 6px;font-size:17px}
+.modal p{margin:0 0 18px;color:var(--ink-2)}
+.modal .pie{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.modal pre{max-height:50vh;overflow:auto;background:var(--surface-2);border:1px solid var(--line);padding:10px;border-radius:var(--r-sm);font-size:12px;white-space:pre-wrap;word-break:break-word}
+.toasts{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:70}
+.toast{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);padding:10px 14px;border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.15);font-size:14px;max-width:360px}
+.toast.ok{border-left-color:var(--ok)}.toast.err{border-left-color:var(--adverse)}
+
+.mejoras{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.mejoras li{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);font-size:14px}
+.mejoras li div:first-child{color:var(--ink-2)}
+.mejoras li div:first-child b{color:var(--adverse);font-weight:600}
+.mejoras li div:last-child b{color:var(--ok);font-weight:600}
+details.plegable summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px}
+details.plegable summary::-webkit-details-marker{display:none}
+details.plegable[open] summary svg{transform:rotate(90deg)}
+.nav-pie{display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
+.check-rub{display:flex;flex-wrap:wrap;gap:8px}
+.check-rub label{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line-2);border-radius:var(--r-sm);cursor:pointer;min-height:40px;font-size:14px}
+.check-rub input{width:18px;height:18px;accent-color:var(--brand)}
+.movil-cuadre{display:none}
+input.inval{border-color:var(--adverse)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--adverse) 20%,transparent)!important}
+.sel-ej{width:auto;min-height:38px;padding:7px 12px;border-radius:var(--r-sm);background:var(--surface);font-weight:500;cursor:pointer}
+
+@media (max-width:1180px){
+  .lay{grid-template-columns:200px minmax(0,1fr)}
+  .cuadre{display:none}
+  .movil-cuadre{display:flex;position:sticky;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+  .movil-cuadre strong{font-size:17px}
+}
+@media (max-width:900px){
+  .lay{grid-template-columns:1fr;padding:0 14px 30px}
+  .pasos{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:10;flex-direction:row;overflow-x:auto;background:var(--bg);padding:8px 0;gap:6px;scrollbar-width:none}
+  .paso{flex:none;width:auto;background:var(--surface);border:1px solid var(--line);padding:6px 12px}
+  .paso.act{box-shadow:none;border-color:var(--brand)}
+  .paso .txt small{display:none}
+  .conteo{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .ruta{display:none}
+  .hero{padding:16px}
+  .actionbar{padding:10px 14px}
+  .mejoras li{grid-template-columns:1fr}
+  .acta{padding:26px 22px}
+  .ind{grid-template-columns:1fr}
+  .btn{min-height:44px}
+}
+@media (max-width:480px){
+  .sec{padding:16px}
+  .modal .pie .btn{width:100%}
+  .chip-usuario span{display:none}
+  .ck-i{grid-template-columns:1fr}
+  .ck-i .n{display:none}
+  .ck-i .hz{grid-column:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Impresión del acta */
+@media print{
+  @page{size:A4;margin:10mm 11mm}
+  :root{padding:0}
+  body{background:#fff}
+  body.imprimiendo>*:not(#zona-impresion){display:none!important}
+  #zona-impresion{display:block!important}
+  #zona-impresion .acta{box-shadow:none;padding:0 2px;max-width:none}
+}
+#zona-impresion{display:none}
+</style>
+<style id="acta-css">
+.acta *{box-sizing:border-box}
+.acta,.acta *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.acta .logo img{display:block;height:36px;width:auto}
+.acta.formato .logo img{height:32px}
+.acta .memb{display:grid;grid-template-columns:150px 1fr 150px;align-items:center;border-bottom:2px solid #166534;padding-bottom:8px;margin-bottom:14px;gap:10px}
+.acta .logo{font-weight:bold;font-size:17pt;color:#166534;letter-spacing:.06em}
+.acta .logo small{display:block;font-size:6.5pt;letter-spacing:.02em;color:#000;font-weight:normal}
+.acta .meta{font-size:7.5pt;text-align:right;line-height:1.4}
+.acta .tit{text-align:center;font-size:14pt;font-weight:bold;color:#166534;text-transform:uppercase;margin:0 0 2px}
+.acta .sub{text-align:center;font-size:9.5pt;font-weight:bold;color:#B45309;margin:0 0 8px}
+.acta .gen{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:6px}
+.acta .gen td{padding:3px 6px;border:1px solid #D3E2D7;vertical-align:top}
+.acta .gen td.e{font-weight:bold;color:#166534;width:19%;white-space:nowrap}
+.acta h2{font-size:10.5pt;font-weight:bold;text-transform:uppercase;color:#14532D;border-bottom:1pt solid #14532D;margin:16px 0 6px;padding-bottom:2px;page-break-after:avoid}
+.acta p{margin:0 0 5px;text-align:justify}
+.acta ul{margin:0 0 6px;padding-left:18px}
+.acta li{margin-bottom:3px;text-align:justify}
+.acta .cap{font-size:9pt;margin:8px 0 3px;page-break-after:avoid}
+.acta .cap b{color:#166534}
+.acta table.dt{width:100%;border-collapse:collapse;font-size:8pt;page-break-inside:auto}
+.acta table.dt th{background:#166534;color:#fff;font-weight:bold;text-align:center;padding:4px 5px;border:1px solid #0F3D21}
+.acta table.dt td{padding:3px 5px;border:1px solid #D3E2D7;vertical-align:top}
+.acta table.dt tr{page-break-inside:avoid}
+.acta table.dt td.r{text-align:right;white-space:nowrap}
+.acta table.dt td.c{text-align:center}
+.acta table.dt tfoot td{font-weight:bold;background:#EEF6F0}
+.acta .adv{color:#B45309;font-weight:bold}
+.acta .fte{font-size:8pt;font-style:italic;margin:2px 0 8px}
+.acta .enf{font-weight:bold;color:#166534}
+.acta .firmas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:34px 26px;margin-top:40px;page-break-inside:avoid}
+.acta .firma{text-align:center;font-size:9.5pt}
+.acta .firma .ln{border-top:1px solid #000;margin:0 auto 4px;width:85%;padding-top:4px;font-weight:bold}
+.acta .lider{grid-column:1/-1;max-width:260px;margin:6px auto 0;width:100%}
+.acta table.fm td.lab{background:#EEF6F0;color:#166534;font-weight:bold;width:17%;vertical-align:middle}
+.acta table.fm th{font-size:7.5pt}
+.acta .obsbox{border:1px solid #D3E2D7;padding:6px 8px;margin-top:10px;min-height:48px;font-size:9pt}
+.acta .obsbox ul{margin:4px 0 0}
+.acta .fm-firmas{grid-template-columns:1fr 1fr}
+.acta .huella{width:70px;height:80px;border:1px dashed #999;margin:0 auto 6px;font-size:6.5pt;color:#777;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.acta .huella.vacia{border-color:transparent}
+.acta table.sal{width:62%;margin-left:auto}
+.acta .indn{font-size:8pt;margin:0 0 2px}
+.acta ol{margin:2px 0 6px;padding-left:20px}
+.acta.formato .fm020 p,.acta.formato .fm020 li{font-size:10pt;line-height:1.42}
+.acta .fm020 p{margin-bottom:7px}
+.acta.formato .fm020 ol li{margin-bottom:5px}
+.acta ol li{margin-bottom:3px;text-align:justify}
+.acta .dl{font-size:9pt;text-align:left;margin-left:7.5%;margin-top:2px}
+.acta table.dt{table-layout:auto}
+.acta table.indt,.acta table.fm,.acta table.cnt{table-layout:fixed}
+.acta table.indt td{text-align:right}
+.acta table.fm td.lab{width:19%}
+.acta .fx{font-size:7pt;color:#444}
+/* Modelo único compacto: cada acta cabe en una hoja A4 */
+.acta.formato{font-size:9pt;line-height:1.28}
+.acta.formato .memb{padding-bottom:5px;margin-bottom:8px}
+.acta.formato .logo{font-size:15pt}
+.acta.formato .tit{font-size:12.5pt}
+.acta.formato .sub{margin-bottom:5px;font-size:8.5pt}
+.acta.formato h2{font-size:9.5pt;margin:8px 0 3px}
+.acta.formato .gen{font-size:8pt}
+.acta.formato h2.dinf{display:none}
+.acta.formato table.sal{width:55%}
+.acta.formato .gen td{padding:2px 5px}
+.acta.formato table.dt{font-size:7.5pt}
+.acta.formato table.dt th{padding:2px 4px}
+.acta.formato table.dt td{padding:1px 4px}
+.acta.formato ul{margin-bottom:3px}
+.acta.formato li{margin-bottom:1px;font-size:8.5pt}
+.acta.formato .obsbox{min-height:26px;margin-top:6px;font-size:8.5pt}
+.acta.formato .firmas{margin-top:20px;gap:14px}
+.acta.formato .pie{margin-top:4px;padding-top:2px;font-size:6.5pt}
+.acta .espf{height:20mm;position:relative}
+.acta .espf::before{content:'Firma:';position:absolute;left:7.5%;bottom:3px;font-size:7pt;color:#777}
+.acta .espf .huella{position:absolute;right:7.5%;bottom:3px;margin:0;width:15mm;height:18mm}
+.acta.formato .firmas{margin-top:10px}
+.acta.formato .firma{font-size:8.5pt}
+.acta.formato table.dt td,.acta.formato .gen td{line-height:1.2}
+.acta.formato p{margin-bottom:3px}
+.acta.formato .fte{margin:1px 0 4px}
+.acta table.sal tr.fin td{background:#EEF6F0}
+.acta .tot{text-align:right;font-size:9pt;margin:3px 0 0}
+#zona-impresion .acta+.acta{break-before:page;page-break-before:always}
+.acta .pie{margin-top:22px;font-size:7pt;color:#555;text-align:center;border-top:1px solid #D3E2D7;padding-top:5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="marca"><b>A</b>Suite de Auditoría · Demo</div>
+  <nav class="ruta" aria-label="Ruta"><span>Auditoría</span>›<span>Auditorías parciales</span>›<span>Arqueo de valores</span></nav>
+  <span class="esp"></span>
+  <div class="chip-usuario"><span class="badge b-neu" title="Usa siempre el enlace publicado; las copias descargadas no reciben correcciones.">Versión 19/11/2026</span><span id="usuario">Sin auditor</span><span class="avatar" id="avatar" aria-hidden="true">—</span></div>
+</header>
+<section class="hero">
+  <div class="hero-in">
+    <div><h1>Arqueo de valores</h1><p>Caja chica, fondo suelto, depósito, cajas registradoras y facturas manuales en un solo registro, con el acta lista al terminar.</p></div>
+    <div class="hero-datos" id="hero-datos"></div>
+  </div>
+</section>
+<div class="actionbar">
+  <div class="vista"><span id="reloj"></span><button class="btn" data-act="impIni">Imprimir acta de inicio</button></div>
+  <label class="sr" for="sel-ejemplo">Cargar un arqueo de ejemplo</label><select id="sel-ejemplo" class="sel-ej"><option value="">Cargar ejemplo…</option><option value="E1">E1 · arqueo completo con diferencias</option><option value="E2">E2 · solo caja registradora</option><option value="E3">E3 · con fondo NODO</option></select>
+  <button class="btn fant" data-act="nuevo">Arqueo nuevo</button>
+</div>
+<div class="lay">
+  <nav class="pasos" id="pasos" aria-label="Formatos del arqueo"></nav>
+  <main id="main"></main>
+  <aside class="cuadre" id="cuadre" aria-label="Cuadre en vivo"></aside>
+</div>
+<div class="movil-cuadre" id="movil-cuadre"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<datalist id="lista-pdv"></datalist>
+<datalist id="lista-bancos"><option>Banco Uno</option><option>Banco Dos</option><option>Banco Tres</option><option>Banco Cuatro</option><option>Banco Cinco</option><option>Banco Seis</option><option>Cooperativa Uno</option><option>Cooperativa Dos</option></datalist>
+<div id="zona-impresion"></div>
+<script>
+const PDVS=[["BT400", 5, 200, "PROPIA"], ["BT401", 5, 200, "PROPIA"], ["AL085", 1, 800, "PROPIA"], ["AL230", 2, 500, "PROPIA"], ["AL188", 3, 300, "PROPIA"], ["AL159", 2, 500, "PROPIA"], ["AL123", 3, 300, "PROPIA"], ["AL221", 5, 200, "PROPIA"], ["AL141", 3, 300, "PROPIA"], ["AL130", 4, 200, "PROPIA"], ["AL059", 3, 300, "ASOCIADO"], ["AL158", 3, 300, "ASOCIADO"], ["AL285", 4, 200, "PROPIA"], ["AL290", 3, 300, "PROPIA"], ["AL023", 4, 200, "PROPIA"], ["AL026", 4, 200, "PROPIA"], ["AL154", 3, 300, "PROPIA"], ["AL265", 4, 200, "PROPIA"], ["AL303", 4, 200, "PROPIA"], ["AL282", 4, 200, "PROPIA"], ["AL161", 5, 200, "PROPIA"], ["AL286", 5, 200, "NO ES ASOCIADO"], ["AL083", 2, 500, "PROPIA"], ["AL128", 3, 300, "PROPIA"], ["AL258", 3, 300, "PROPIA"], ["AL239", 4, 200, "PROPIA"], ["AL229", 4, 200, "PROPIA"], ["AL168", 2, 500, "ASOCIADO"], ["AL088", 5, 200, "PROPIA"], ["AL136", 2, 500, "PROPIA"], ["AL208", 3, 300, "PROPIA"], ["AL308", 4, 200, "PROPIA"], ["AL138", 3, 300, "PROPIA"], ["AL255", 2, 500, "PROPIA"], ["AL111", 2, 500, "PROPIA"], ["AL066", 4, 200, "PROPIA"], ["AL065", 5, 200, "PROPIA"], ["AL293", 5, 200, "PROPIA"], ["AL191", 5, 200, "PROPIA"], ["AL100", 2, 500, "PROPIA"], ["AL096", 4, 200, "PROPIA"], ["AL077", 3, 300, "PROPIA"], ["AL170", 3, 300, "PROPIA"], ["AL214", 3, 300, "PROPIA"], ["AL162", 4, 200, "PROPIA"], ["AL233", 4, 200, "PROPIA"], ["AL234", 4, 200, "PROPIA"], ["AL223", 5, 200, "PROPIA"], ["AL189", 2, 500, "PROPIA"], ["AL283", 4, 200, "PROPIA"], ["AL012", 5, 200, "PROPIA"], ["AL243", 2, 500, "PROPIA"], ["AL075", 4, 200, "PROPIA"], ["AL251", 4, 200, "PROPIA"], ["AL035", 4, 200, "PROPIA"], ["AL009", 4, 200, "PROPIA"], ["AL011", 4, 200, "PROPIA"], ["AL041", 4, 200, "PROPIA"], ["AL256", 4, 200, "PROPIA"], ["AL249", 5, 200, "PROPIA"], ["AL242", 4, 200, "PROPIA"], ["AL029", 4, 200, "ASOCIADO"], ["AL247", 5, 200, "PROPIA"], ["AL058", 4, 200, "PROPIA"], ["AL010", 5, 200, "PROPIA"], ["AL003", 5, 200, "PROPIA"], ["AL013", 3, 300, "ASOCIADO"], ["AL082", 2, 500, "PROPIA"], ["AL160", 2, 500, "PROPIA"], ["AL148", 1, 800, "PROPIA"], ["AL149", 2, 500, "PROPIA"], ["AL150", 2, 500, "ASOCIADO"], ["AL152", 3, 300, "PROPIA"], ["AL047", 4, 200, "PROPIA"], ["AL040", 2, 500, "ASOCIADO"], ["AL104", 5, 200, "PROPIA"], ["AL073", 5, 200, "PROPIA"], ["AL122", 5, 200, "PROPIA"], ["AL245", 1, 800, "PROPIA"], ["AL305", 1, 800, "PROPIA"], ["AL019", 2, 500, "PROPIA"], ["AL147", 2, 500, "PROPIA"], ["AL081", 1, 800, "PROPIA"], ["AL030", 2, 500, "PROPIA"], ["AL227", 3, 300, "PROPIA"], ["AL033", 2, 500, "PROPIA"], ["AL133", 2, 500, "PROPIA"], ["AL105", 1, 800, "PROPIA"], ["AL110", 3, 300, "PROPIA"], ["AL266", 3, 300, "PROPIA"], ["AL056", 2, 500, "PROPIA"], ["AL143", 3, 300, "PROPIA"], ["AL016", 3, 300, "PROPIA"], ["AL264", 2, 500, "PROPIA"], ["AL144", 4, 200, "PROPIA"], ["AL156", 3, 300, "PROPIA"], ["AL006", 4, 200, "PROPIA"], ["AL142", 4, 200, "PROPIA"], ["AL222", 3, 300, "PROPIA"], ["AL299", 4, 200, "PROPIA"], ["AL086", 3, 300, "PROPIA"], ["AL203", 4, 200, "ASOCIADO"], ["AL172", 4, 200, "PROPIA"], ["AL005", 4, 200, "PROPIA"], ["AL216", 4, 200, "PROPIA"], ["AL102", 4, 200, "PROPIA"], ["AL215", 4, 200, "PROPIA"], ["AL218", 4, 200, "PROPIA"], ["AL068", 4, 200, "PROPIA"], ["AL124", 3, 300, "ASOCIADO"], ["AL146", 4, 200, "PROPIA"], ["AL178", 2, 500, "PROPIA"], ["AL125", 2, 500, "PROPIA"], ["AL057", 4, 200, "PROPIA"], ["AL069", 1, 800, "PROPIA"], ["AL306", 2, 500, "PROPIA"], ["AL127", 2, 500, "PROPIA"], ["AL067", 3, 300, "PROPIA"], ["AL126", 2, 500, "PROPIA"], ["AL246", 2, 500, "PROPIA"], ["AL155", 3, 300, "PROPIA"], ["AL071", 2, 500, "PROPIA"], ["AL151", 3, 300, "PROPIA"], ["AL248", 3, 300, "PROPIA"], ["AL062", 2, 500, "PROPIA"], ["AL027", 2, 500, "PROPIA"], ["AL137", 2, 500, "PROPIA"], ["AL184", 4, 200, "PROPIA"], ["AL177", 2, 500, "PROPIA"], ["AL302", 2, 500, "PROPIA"], ["AL183", 2, 500, "PROPIA"], ["AL107", 2, 500, "ASOCIADO"], ["AL217", 3, 300, "PROPIA"], ["AL135", 3, 300, "PROPIA"], ["AL279", 2, 500, "PROPIA"], ["AL139", 3, 300, "PROPIA"], ["AL119", 3, 300, "ASOCIADO"], ["AL244", 2, 500, "PROPIA"], ["AL219", 3, 300, "ASOCIADO"], ["AL115", 3, 300, "ASOCIADO"], ["AL260", 3, 300, "ASOCIADO"], ["AL301", 3, 300, "PROPIA"], ["AL200", 3, 300, "PROPIA"], ["AL250", 2, 500, "ASOCIADO"], ["AL042", 3, 300, "PROPIA"], ["AL267", 3, 300, "PROPIA"], ["AL231", 4, 200, "PROPIA"], ["AL072", 4, 200, "PROPIA"], ["AL134", 4, 200, "PROPIA"], ["AL181", 3, 300, "PROPIA"], ["AL175", 3, 300, "PROPIA"], ["AL269", 3, 300, "ASOCIADO"], ["AL021", 2, 500, "PROPIA"], ["AL240", 3, 300, "PROPIA"], ["AL179", 3, 300, "PROPIA"], ["AL140", 3, 300, "PROPIA"], ["AL018", 3, 300, "PROPIA"], ["AL054", 4, 200, "ASOCIADO"], ["AL180", 3, 300, "PROPIA"], ["AL220", 4, 200, "PROPIA"], ["AL050", 4, 200, "PROPIA"], ["AL061", 5, 200, "PROPIA"], ["AL268", 2, 500, "PROPIA"], ["AL263", 3, 300, "PROPIA"], ["AL186", 4, 200, "PROPIA"], ["AL113", 3, 300, "PROPIA"], ["AL060", 4, 200, "PROPIA"], ["AL292", 4, 200, "PROPIA"], ["AL106", 2, 500, "PROPIA"], ["AL165", 4, 200, "PROPIA"], ["AL182", 4, 200, "PROPIA"], ["AL031", 2, 500, "PROPIA"], ["AL174", 2, 500, "PROPIA"], ["AL032", 3, 300, "PROPIA"], ["AL002", 3, 300, "PROPIA"], ["AL209", 4, 200, "PROPIA"], ["AL117", 3, 300, "PROPIA"], ["AL038", 3, 300, "PROPIA"], ["AL049", 3, 300, "PROPIA"], ["AL131", 2, 500, "PROPIA"], ["AL074", 4, 200, "PROPIA"], ["AL157", 2, 500, "PROPIA"], ["AL291", 2, 500, "PROPIA"], ["AL093", 2, 500, "ASOCIADO"], ["AL045", 3, 300, "PROPIA"], ["AL169", 1, 800, "PROPIA"], ["AL197", 1, 800, "PROPIA"], ["AL193", 2, 500, "PROPIA"], ["AL173", 2, 500, "ASOCIADO"], ["AL129", 3, 300, "PROPIA"], ["AL198", 2, 500, "ASOCIADO"], ["AL235", 3, 300, "PROPIA"], ["AL153", 3, 300, "PROPIA"], ["AL199", 3, 300, "PROPIA"], ["AL272", 5, 200, "PROPIA"], ["AL097", 4, 200, "PROPIA"], ["AL228", 4, 200, "PROPIA"], ["AL300", 3, 300, "PROPIA"], ["AL237", 4, 200, "PROPIA"], ["AL024", 4, 200, "PROPIA"], ["AL022", 4, 200, "PROPIA"], ["AL064", 3, 300, "PROPIA"], ["AL109", 2, 500, "PROPIA"], ["AL116", 2, 500, "PROPIA"], ["AL207", 5, 200, "PROPIA"], ["AL051", 5, 200, "PROPIA"], ["AL275", 5, 200, "PROPIA"], ["AL145", 4, 200, "PROPIA"], ["AL276", 4, 200, "PROPIA"], ["AL092", 3, 300, "PROPIA"], ["AL226", 4, 200, "PROPIA"], ["AL277", 5, 200, "PROPIA"], ["AL241", 4, 200, "PROPIA"], ["AL204", 4, 200, "PROPIA"], ["AL201", 4, 200, "PROPIA"], ["AL044", 4, 200, "PROPIA"], ["AL287", 1, 800, "PROPIA"], ["AL288", 1, 800, "PROPIA"], ["AL271", 2, 500, "PROPIA"], ["AL118", 2, 500, "PROPIA"], ["AL195", 2, 500, "PROPIA"], ["AL017", 4, 200, "PROPIA"], ["AL252", 3, 300, "PROPIA"], ["AL284", 3, 300, "PROPIA"], ["AL196", 3, 300, "PROPIA"], ["AL070", 4, 200, "PROPIA"], ["AL205", 4, 200, "ASOCIADO"], ["AL114", 4, 200, "ASOCIADO"], ["AL001", 1, 800, "PROPIA"], ["AL079", 3, 300, "PROPIA"], ["AL295", 5, 200, "PROPIA"], ["AL254", 3, 300, "PROPIA"], ["AL176", 3, 300, "PROPIA"], ["AL210", 2, 500, "PROPIA"], ["AL280", 3, 300, "PROPIA"], ["AL037", 2, 500, "PROPIA"], ["AL187", 4, 200, "PROPIA"], ["AL313", 5, 200, "PROPIA"], ["AL034", 3, 300, "PROPIA"], ["AL036", 5, 200, "PROPIA"], ["AL163", 3, 300, "PROPIA"], ["AL091", 2, 500, "PROPIA"], ["AL273", 2, 500, "ASOCIADO"], ["AL166", 4, 200, "PROPIA"], ["AL259", 5, 200, "PROPIA"], ["AL120", 5, 200, "PROPIA"], ["AL121", 5, 200, "PROPIA"]];
+const AUDITORES=["VILLANUEVA EGAÑA PAULINA RAMIRO", "SARASOLA ITURBE EMILIO WILMER", "OTAMENDI BARANDIARÁN GONZALO GLORIA", "CHILLIDA GOICOECHEA OCTAVIO URIEL", "ZALDÍVAR OLAIZOLA FABIÁN VALERIA", "UGARTE LARRAÑAGA CAMILA GONZALO", "IRIGOYEN SALABERRY VIOLETA BRUNO", "OLAIZOLA DORRONSORO INÉS MATEO", "GOICOECHEA ALDECOA DARIO INÉS", "BELMONTE JOVELLANOS VALERIA RAMIRO", "CHILLIDA UGARTE HERNÁN GLORIA", "TELLECHEA ZUBIRI URIEL SIMÓN", "QUEREJETA JOVELLANOS VERA URIEL", "EGAÑA FAGOAGA XIMENA ABRIL"];
+
+/* ============ Catálogos de la operación ============ */
+const BIL=[100,50,20,10,5,1], MON=[1,0.5,0.25,0.1,0.05,0.01];
+/* Estado del comprobante en el sistema: facturas en PDV › Compras › Facturas (manual DEMO-MAN-01); reportes de gastos DEMO-GAS-01 */
+const ESTADOS_SIS=[['','Sin verificar'],['pub','Factura publicada'],['bor','Factura en borrador'],['env','Reporte de gastos enviado'],['dep','Reembolso depositado'],['no','No registrado']];
+const TIPOS_COMP=['Factura','Nota de Venta','Vales de Caja','Reporte de Gastos','Guías Transporte','Depósito Reembolso'];
+/* Formas de pago del POS distintas del efectivo (reunión con auditoría, 19/11/2026). Por confirmar contra Odoo. */
+const DOCS_CR=[['tdeb','Tarjeta de débito'],['tcred','Tarjeta de crédito'],['transf','Depósitos digitales / transferencias'],['deuna','Billetera digital'],['nc','Notas de crédito'],['corp','Crédito corporativo'],['avances','Avances de efectivo']];
+const EMPRESAS={'RED FARMACEUTICA EJEMPLO S.A.':'0999999999001','FARMACIAS ALFA':'0999999999001','FARMACIAS BETA':''};
+const RUBROS={cc:'Caja chica',fs:'Fondo suelto',nd:'Fondo suelto NODO',dg:'Depósito general',cr:'Cajas registradoras',fm:'Facturas manuales'};
+const CHECK=[
+ {id:'cr',t:'Cajas registradoras',items:[
+  'Limpieza y orden del área de trabajo.',
+  'Objetos personales fuera del área de cajas (bolsos, billetes, dinero, celulares, etc.).',
+  'Resguardo del efectivo (dentro de caja registradora).',
+  'Orden en las denominaciones (billetes y monedas separados dentro de la gaveta).',
+  'Avances de efectivo realizados de forma correcta (cada $80 y con el documento de respaldo).',
+  'Facturas manuales con su descarga electrónica, entregadas a clientes y con secuencia de documentos.',
+  'La factura manual está descargada dentro del mismo mes de elaboración.',
+  'No hay documentos de días anteriores ni medicina en el área de caja registradora.',
+  'Los cajeros cumplieron con el arqueo al cierre de su caja (no aplica a salidas de almuerzo).',
+  'Los valores se encontraron cuadrados.']},
+ {id:'dg',t:'Depósito general',items:[
+  'Limpieza y orden del área de trabajo.',
+  'Resguardo del efectivo (dentro de caja temporizadora).',
+  'Control y orden de documentos y dinero, con sus cierres de caja y en bultos de mínimo $80 y máximo $160 según el nivel de farmacia.',
+  'Si el dinero está listo para el blindado, el documento está correctamente elaborado y sin tachones.',
+  'Control de faltantes o sobrantes en el cierre de caja de cada dependiente (revisado en el sistema).',
+  'El administrador o segundo al mando recepta los avances de los dependientes con documento, fecha de recepción y firmas.',
+  'Existen papeletas de depósito (si se realizaron depósitos de ventas diarias).',
+  'El dinero de fin de semana está ordenado en paquetes de $80 a $160 según el nivel de farmacia y resguardado en caja fuerte.',
+  'Los valores en depósito no superan $1.200 (AL245: $2.500), salvo después de las 18:00 o sábados hasta las 13:00.',
+  'Los valores se encontraron cuadrados.']},
+ {id:'cc',t:'Caja chica',items:[
+  'Efectividad del manejo: ninguna compra supera $25 sin la autorización respectiva.',
+  'Control y orden de documentos (autorizados, facturas bien elaboradas, sin errores administrativos).',
+  'Legalidad de documentos (autorizados por el SRI; la factura electrónica está descargada).',
+  'Correcta aplicación de retenciones, adjuntas a las facturas correspondientes.',
+  'Los cupos adicionales para gastos emergentes tienen autorización y respaldo de los pagos.',
+  'Resguardo correcto del efectivo.',
+  'Control y orden de reposiciones (soportes enviados a contabilidad y seguimiento de retrasos).',
+  'Las facturas se ingresan el mismo día o máximo 24 horas después de la compra.',
+  'No hay facturas de meses anteriores (se liquidan antes del 20 de cada mes).',
+  'La transferencia de contabilidad por fondos devueltos se cobra dentro de 72 horas.',
+  'Los valores se encontraron cuadrados.']},
+ {id:'fs',t:'Fondo suelto',items:[
+  'El monto autorizado para sueltos está actualizado.',
+  'Efectividad del manejo (distribuido para cada dependiente y con dinero para sueltos).',
+  'El administrador o encargado cuenta el fondo de apertura que entrega a los dependientes.',
+  'El cambio de suelto está separado del dinero de caja chica (en distintas bolsas, paquetes o tulas).',
+  'Resguardo del efectivo (caja manual o lugar estratégico).',
+  'Dispone de todas las denominaciones necesarias, de $0,01 a $1, para la apertura y operación de la caja.',
+  'Los valores estuvieron cuadrados.']}
+];
+const ESCALA=[[85,'Excelente','ok'],[51,'Estable','av'],[0,'Regular','mal']];
+
+/* ============ Utilidades ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=x=>Math.round((+x||0)*100)/100;
+const nf=new Intl.NumberFormat('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const m=x=>(x<0?'−':'')+'$'+nf.format(Math.abs(r2(x)));
+const ms=x=>Math.abs(x)<0.005?'$0,00':(x>0?'+':'−')+'$'+nf.format(Math.abs(r2(x)));
+const pc=x=>isFinite(x)?String(Math.round(x*1000)/10).replace('.',',')+'\u00a0%':'—';
+function num(v){if(v===''||v==null)return '';let t=String(v).trim().replace(/[\s$]/g,'');if(t==='')return '';
+ const uc=t.lastIndexOf(','),up=t.lastIndexOf('.');
+ if(uc>-1&&up>-1){const dec=uc>up?',':'.';t=t.split(dec==='.'?',':'.').join('');t=t.replace(dec,'.')}
+ /* Un monto nunca tiene 3 decimales: un solo separador seguido de 3 dígitos es de miles (1.000 o 2,351) */
+ else if(uc>-1){t=(t.match(/,/g).length>1||/^\d+,\d{3}$/.test(t))?t.replace(/,/g,''):t.replace(',','.')}
+ else if(up>-1&&(t.match(/\./g).length>1||/^\d+\.\d{3}$/.test(t)))t=t.replace(/\./g,'');
+ if(!/^\d*\.?\d*$/.test(t)||t==='.')return NaN;return +t}
+/* Unidades: acepta sumas y productos, p. ej. 29*20+15 (fundas de 20 monedas más sueltas) */
+function expr(str){const t=String(str??'').replace(/\s/g,'').replace(/,/g,'.');if(t==='')return '';if(!/^[0-9.+*()]+$/.test(t))return NaN;let i=0;
+ const at=()=>{if(t[i]==='('){i++;const v=su();if(t[i]!==')')throw 0;i++;return v}const mm=/^\d+(\.\d+)?/.exec(t.slice(i));if(!mm)throw 0;i+=mm[0].length;return +mm[0]};
+ const pr=()=>{let v=at();while(t[i]==='*'){i++;v*=at()}return v};
+ const su=()=>{let v=pr();while(t[i]==='+'){i++;v+=pr()}return v};
+ try{const v=su();if(i!==t.length)return NaN;const w=Math.round(v*1e6)/1e6;return Number.isInteger(w)?w:NaN}catch(e){return NaN}}
+const val=v=>+v||0;
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function fFecha(iso){if(!iso)return '—';const d=new Date(iso.length===10?iso+'T12:00:00':iso);return d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function fHora(iso){if(!iso)return '—';return new Date(iso).toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})}
+const norm=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z ]/g,'').replace(/\s+/g,' ').trim();
+const titulo=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+
+const IC={
+ ok:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m9 11 3 3L22 4"/>',
+ al:'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ pend:'<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>',
+ mas:'<path d="M12 5v14M5 12h14"/>',
+ bor:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ imp:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+ desc:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+ lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ reloj:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+ chev:'<path d="m9 18 6-6-6-6"/>',
+ izq:'<path d="m15 18-6-6 6-6"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+ chispa:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ enlace:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>'
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+/* ============ Estado ============ */
+const CLAVE='demo-arqueo-valores-v1';
+function cajaNueva(tipo,n){return{tipo,estacion:tipo==='cerrada'?'Caja cerrada #'+n:'',custodio:'',venta:'',apertura:50,bil:{},mon:{},docs:{},otros:[],obs:''}}
+function nuevo(){return{v:1,paso:0,
+ meta:{asignacion:'',empresa:'RED FARMACEUTICA EJEMPLO S.A.',ruc:EMPRESAS['RED FARMACEUTICA EJEMPLO S.A.'],pdv:'',administrador:'',auditor:'',lider:'UGARTE LARRAÑAGA CAMILA GONZALO',tipo:'Parcial (en sitio)',inicio:null,cierre:null},
+ rub:{cc:true,fs:true,nd:false,dg:true,cr:true,fm:true,ck:false},
+ cc:{fondo:'',custodio:'',bil:{},mon:{},docs:[],obs:''},
+ fs:{fondo:'',manual:false,custodio:'',bil:{},mon:{},cajas:[],obs:''},
+ nd:{fondo:'',custodio:'',bil:{},mon:{},cajas:[],obs:''},
+ dg:{sistema:'',sob:'',falt:'',fechaVenta:'',custodio:'',bil:{},mon:{},transf:[],dep:[],obs:''},
+ cr:[cajaNueva('activa',1)],
+ fm:{ncajas:'',rows:[],obs:''},
+ ck:{r:{},h:{},manual:{}},
+ res:{obs:''},horas:{},hist:null,bitacora:[]}}
+let S;
+try{S=JSON.parse(localStorage.getItem(CLAVE)||'null')}catch(e){S=null}
+if(!S||S.v!==1)S=nuevo();
+S=prep(S);
+let tGuardar;
+function guardar(){clearTimeout(tGuardar);tGuardar=setTimeout(()=>{try{localStorage.setItem(CLAVE,JSON.stringify(S))}catch(e){}},250)}
+function bitacora(acc){S.bitacora.push({acc,en:new Date().toISOString()})}
+const pdvInfo=c=>{const p=PDVS.find(x=>x[0]===String(c||'').toUpperCase().replace(/\s/g,''));return p?{codigo:p[0],nivel:p[1],fondo:p[2],negocio:p[3]}:null};
+const custodio=k=>(S[k]&&S[k].custodio)||S.meta.administrador||'';
+function getP(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],S)}
+function setP(path,v){const ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]={};o=o[ks[i]]}o[ks[ks.length-1]]=v}
+
+/* ============ Cálculos ============ */
+const dk=d=>String(d).replace('.','_');
+const sDen=(o,a)=>r2(a.reduce((s,d)=>s+d*val(o&&o[dk(d)]),0));
+const cDen=(o,a)=>a.reduce((s,d)=>s+val(o&&o[dk(d)]),0);
+/* Repara claves con punto (0.5) y las que quedaron anidadas por el error anterior ({"0":{"5":1}}) */
+function fixDen(o){if(!o)return;Object.keys(o).forEach(k=>{const v=o[k];if(v&&typeof v==='object'){Object.keys(v).forEach(sk=>{o[k+'_'+sk]=v[sk]});delete o[k]}else if(k.includes('.')){o[k.replace('.','_')]=v;delete o[k]}})}
+function prep(s){s.horas=s.horas||{};s.nd=s.nd||{fondo:'',custodio:'',bil:{},mon:{},cajas:[],obs:''};if(s.rub.nd==null)s.rub.nd=false;s.imp=s.imp||{};s.hist=s.hist||{periodo:'',rows:[]};s.res=s.res||{obs:''};if(s.res.nov==null)s.res.nov='';
+ [s.cc,s.fs,s.nd,s.dg,...s.cr].forEach(x=>{fixDen(x.bil);fixDen(x.mon)});s.cr.forEach(c=>{c.otros=c.otros||[];c.docs=c.docs||{};
+  if(c.sistema!==undefined){const t=c.sistema;if(c.tipo==='cerrada'){c.venta='';c.apertura=t===''||t==null?50:t}else if(t===''||t==null){c.venta='';c.apertura=50}else{c.apertura=50;c.venta=r2(val(t)-50)}delete c.sistema}
+  [['voucher','Tarjetas (voucher, sin separar débito o crédito)'],['apertura','Fondo de apertura (registro anterior)']].forEach(([k,n])=>{const d=c.docs[k];if(d&&(val(d.v)||val(d.c)))c.otros.push({n,c:d.c??'',v:d.v??'',o:d.o||''});delete c.docs[k]})});s.rub.ck=false;return s}
+const tocado=o=>o&&Object.values(o).some(v=>v!==''&&v!=null);
+function estado(s,t){if(!t)return{k:'pend',txt:'Pendiente',cl:'b-neu',ic:'pend'};if(Math.abs(s)<0.005)return{k:'ok',txt:'Cuadrado',cl:'b-ok',ic:'ok'};return s<0?{k:'f',txt:'Faltante',cl:'b-mal',ic:'al'}:{k:'s',txt:'Sobrante',cl:'b-av',ic:'al'}}
+function fechaArqueo(){if(!S.meta.inicio)return hoyISO();const d=new Date(S.meta.inicio);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+function calc(){
+ const C={}, R=S.rub;
+ const cc=S.cc;
+ C.cc={bil:sDen(cc.bil,BIL),mon:sDen(cc.mon,MON),nb:cDen(cc.bil,BIL),nm:cDen(cc.mon,MON),base:val(cc.fondo)};
+ C.cc.docsRows=cc.docs.map(d=>r2(val(d.valor)-val(d.ret)));
+ C.cc.docs=r2(C.cc.docsRows.reduce((a,b)=>a+b,0));
+ C.cc.ef=r2(C.cc.bil+C.cc.mon);
+ C.cc.saldo=r2(C.cc.ef+C.cc.docs-C.cc.base);
+ C.cc.c=tocado(cc.bil)||tocado(cc.mon)||cc.docs.length>0;C.cc.sb=C.cc.c&&cc.fondo==='';C.cc.t=C.cc.c&&!C.cc.sb;
+ const fs=S.fs;
+ C.fs={bil:sDen(fs.bil,BIL),mon:sDen(fs.mon,MON),nb:cDen(fs.bil,BIL),nm:cDen(fs.mon,MON),base:val(fs.fondo)};
+ C.fs.dist=r2(fs.cajas.reduce((a,c)=>a+val(c.v),0));
+ C.fs.ef=r2(C.fs.bil+C.fs.mon);C.fs.docs=C.fs.dist;
+ C.fs.saldo=r2(C.fs.ef+C.fs.dist-C.fs.base);
+ C.fs.c=tocado(fs.bil)||tocado(fs.mon);C.fs.sb=C.fs.c&&fs.fondo==='';C.fs.t=C.fs.c&&!C.fs.sb;
+ const nd=S.nd;
+ C.nd={bil:sDen(nd.bil,BIL),mon:sDen(nd.mon,MON),nb:cDen(nd.bil,BIL),nm:cDen(nd.mon,MON),base:val(nd.fondo)};
+ C.nd.dist=r2(nd.cajas.reduce((a,c)=>a+val(c.v),0));C.nd.ef=r2(C.nd.bil+C.nd.mon);C.nd.docs=C.nd.dist;
+ C.nd.saldo=r2(C.nd.ef+C.nd.dist-C.nd.base);C.nd.c=tocado(nd.bil)||tocado(nd.mon);C.nd.sb=C.nd.c&&nd.fondo==='';C.nd.t=C.nd.c&&!C.nd.sb;
+ const dg=S.dg;
+ C.dg={bil:sDen(dg.bil,BIL),mon:sDen(dg.mon,MON),nb:cDen(dg.bil,BIL),nm:cDen(dg.mon,MON),consol:val(dg.sistema),sob:val(dg.sob),falt:val(dg.falt)};C.dg.base=r2(C.dg.consol+C.dg.sob-C.dg.falt);
+ C.dg.tr=r2(dg.transf.reduce((a,x)=>a+val(x.valor),0));
+ C.dg.dep=r2(dg.dep.reduce((a,x)=>a+val(x.valor),0));
+ C.dg.ef=r2(C.dg.bil+C.dg.mon);C.dg.docs=r2(C.dg.tr+C.dg.dep);
+ C.dg.saldo=r2(C.dg.ef+C.dg.docs-C.dg.base);
+ C.dg.c=tocado(dg.bil)||tocado(dg.mon)||dg.transf.length>0||dg.dep.length>0;C.dg.sb=C.dg.c&&dg.sistema==='';C.dg.t=C.dg.c&&!C.dg.sb;
+ C.cr=S.cr.map(c=>{const cer=c.tipo==='cerrada',o={bil:sDen(c.bil,BIL),mon:sDen(c.mon,MON),nb:cDen(c.bil,BIL),nm:cDen(c.mon,MON),venta:cer?0:val(c.venta),apertura:val(c.apertura)};o.base=r2(o.venta+o.apertura);
+  o.docs=r2(DOCS_CR.reduce((a,[k])=>a+val(c.docs[k]&&c.docs[k].v),0)+(c.otros||[]).reduce((a,x)=>a+val(x.v),0));o.ef=r2(o.bil+o.mon);o.saldo=r2(o.ef+o.docs-o.base);
+  o.c=tocado(c.bil)||tocado(c.mon)||DOCS_CR.some(([k])=>c.docs[k]&&c.docs[k].v!==''&&c.docs[k].v!=null);o.sb=o.c&&(cer?c.apertura==='':c.venta==='');o.t=o.c&&!o.sb;return o});
+ C.crT={base:0,docs:0,ef:0,saldo:0,bil:0,mon:0};C.cr.forEach(o=>{['base','docs','ef','saldo','bil','mon'].forEach(k=>C.crT[k]=r2(C.crT[k]+o[k]))});
+ C.crT.t=C.cr.some(o=>o.t);
+ // Facturas manuales
+ const fa=new Date(fechaArqueo()+'T12:00:00');
+ C.fm=S.fm.rows.map(r=>{if(!r.cad)return{dias:null,est:'—'};const d=Math.round((new Date(r.cad+'T12:00:00')-fa)/864e5);return{dias:d,est:d>=91?'Vigente':d>=31?'Por vencer':'Vencido'}});
+ // Lista de saldos por rubro activo
+ C.lineas=[];
+ if(R.cc)C.lineas.push({k:'cc',t:'Caja chica',base:C.cc.base,docs:C.cc.docs,ef:C.cc.ef,saldo:C.cc.saldo,tc:C.cc.t,hora:S.horas.cc,resp:custodio('cc'),baseL:'Fondo asignado',docL:'Documentos (gastos)'});
+ if(R.fs)C.lineas.push({k:'fs',t:'Fondo suelto',base:C.fs.base,docs:C.fs.dist,ef:C.fs.ef,saldo:C.fs.saldo,tc:C.fs.t,hora:S.horas.fs,resp:custodio('fs'),baseL:'Fondo asignado',docL:'Distribuido en cajas'});
+ if(R.nd)C.lineas.push({k:'nd',t:'Fondo suelto NODO',base:C.nd.base,docs:C.nd.dist,ef:C.nd.ef,saldo:C.nd.saldo,tc:C.nd.t,hora:S.horas.nd,resp:custodio('nd'),baseL:'Fondo asignado',docL:'Distribuido en cajas'});
+ if(R.dg)C.lineas.push({k:'dg',t:'Depósito general',base:C.dg.base,docs:C.dg.docs,ef:C.dg.ef,saldo:C.dg.saldo,tc:C.dg.t,hora:S.horas.dg,resp:custodio('dg'),baseL:'Reporte de sistema',docL:'Transferencias y depósitos'});
+ if(R.cr)S.cr.forEach((c,i)=>C.lineas.push({k:'cr',i,t:(c.tipo==='cerrada'?'':'Caja ')+(c.estacion||'#'+(i+1)),base:C.cr[i].base,docs:C.cr[i].docs,ef:C.cr[i].ef,saldo:C.cr[i].saldo,tc:C.cr[i].t,hora:S.horas['cr.'+i],resp:c.custodio||'',baseL:'Reporte de sistema',docL:'Documentos'}));
+ C.falt=r2(C.lineas.filter(l=>l.tc&&l.saldo<0).reduce((a,l)=>a+l.saldo,0));
+ C.sobr=r2(C.lineas.filter(l=>l.tc&&l.saldo>0).reduce((a,l)=>a+l.saldo,0));
+ C.neto=r2(C.falt+C.sobr);C.bruto=r2(C.sobr-C.falt);
+ C.contados=C.lineas.filter(l=>l.tc).length;C.cuadrados=C.lineas.filter(l=>l.tc&&Math.abs(l.saldo)<0.005).length;
+ C.ck=calcCheck(C);
+ C.alertas=alertas(C);
+ return C;
+}
+
+/* Respuestas del checklist que el sistema puede sugerir con lo contado */
+function auto(id,C){
+ const sec=id.replace(/\d+/,''),n=+id.replace(/\D+/,'');
+ const cuad=(s,t)=>t?(Math.abs(s)<0.005?'si':'no'):null;
+ if(sec==='cr'&&n===10)return C.crT.t?(C.cr.every((o,i)=>!o.t||Math.abs(o.saldo)<0.005)?'si':'no'):null;
+ if(sec==='cr'&&n===5){const av=S.cr.map(c=>c.docs.avances).filter(a=>a&&val(a.c)>0&&val(a.v)>0);if(!av.length)return null;return av.every(a=>Math.abs(val(a.v)/val(a.c)-80)<0.01)?'si':'no'}
+ if(sec==='dg'&&n===10)return cuad(C.dg.saldo,C.dg.t);
+ if(sec==='dg'&&n===9)return C.dg.t?(C.dg.ef<=limiteDep()?'si':'no'):null;
+ if(sec==='cc'&&n===11)return cuad(C.cc.saldo,C.cc.t);
+ if(sec==='cc'&&n===1)return S.cc.docs.length?(S.cc.docs.some(d=>val(d.valor)>25&&!d.aut)?'no':'si'):null;
+ if(sec==='cc'&&n===9)return S.cc.docs.length?(docsMesAnterior().length?'no':'si'):null;
+ if(sec==='fs'&&n===7)return cuad(C.fs.saldo,C.fs.t);
+ if(sec==='fs'&&n===1){const p=pdvInfo(S.meta.pdv);if(!p||S.fs.fondo==='')return null;return val(S.fs.fondo)===p.fondo?'si':'no'}
+ return null;
+}
+function autoHall(id,C){
+ if(id==='cr10')return C.lineas.filter(l=>l.k==='cr'&&l.tc&&Math.abs(l.saldo)>=0.005).map(l=>`${l.t}: ${l.saldo<0?'faltante':'sobrante'} ${m(Math.abs(l.saldo))}`).join('; ');
+ if(id==='dg10')return `${C.dg.saldo<0?'Faltante':'Sobrante'} ${m(Math.abs(C.dg.saldo))}`;
+ if(id==='dg9')return `Efectivo en depósito ${m(C.dg.ef)} supera el máximo de ${m(limiteDep())}`;
+ if(id==='cc11')return `${C.cc.saldo<0?'Faltante':'Sobrante'} ${m(Math.abs(C.cc.saldo))}`;
+ if(id==='fs7')return `${C.fs.saldo<0?'Faltante':'Sobrante'} ${m(Math.abs(C.fs.saldo))}`;
+ if(id==='cc1')return 'Gastos mayores a $25 sin autorización';
+ if(id==='cc9')return 'Documentos de meses anteriores sin liquidar';
+ if(id==='fs1'){const p=pdvInfo(S.meta.pdv);return p?`Fondo ${m(val(S.fs.fondo))} distinto al estándar ${m(p.fondo)} (nivel ${p.nivel})`:''}
+ if(id==='cr5')return 'Avances distintos de $80 por entrega';
+ return '';
+}
+function resp(id,C){if(S.ck.manual[id])return S.ck.r[id]||null;const a=auto(id,C);return a!=null?a:(S.ck.r[id]||null)}
+function escala(p){if(p==null)return{t:'Sin respuestas',cl:'neu'};const e=ESCALA.find(x=>p*100>=x[0]);return{t:e[1],cl:e[2]}}
+function calcCheck(C){
+ const out={secs:[],si:0,no:0,na:0,pend:0,p:null,e:escala(null)};
+ return out;
+ CHECK.forEach(sec=>{const activo=S.rub[sec.id];const o={id:sec.id,t:sec.t,activo,si:0,no:0,na:0,pend:0};
+  sec.items.forEach((_,i)=>{const id=sec.id+(i+1);if(!activo){o.na++;return}const r=resp(id,C);if(r==='si')o.si++;else if(r==='no')o.no++;else if(r==='na')o.na++;else o.pend++});
+  o.p=(o.si+o.no)?o.si/(o.si+o.no):null;o.e=escala(o.p);
+  ['si','no','na','pend'].forEach(k=>out[k]+=o[k]);out.secs.push(o)});
+ out.p=(out.si+out.no)?out.si/(out.si+out.no):null;out.e=escala(out.p);
+ return out;
+}
+function limiteDep(){return String(S.meta.pdv).toUpperCase()==='AL245'?2500:1200}
+/* Regla del checklist: los documentos se liquidan antes del 20 de cada mes. Desde el día 20, ningún documento debe ser de un mes anterior; antes del 20 se tolera el mes inmediato anterior. */
+function docsMesAnterior(){const fa=fechaArqueo(),dia=+fa.slice(8,10),[y,mo]=fa.slice(0,7).split('-').map(Number);
+ const prev=(mo===1?(y-1)+'-12':y+'-'+String(mo-1).padStart(2,'0'));const lim=dia>=20?fa.slice(0,7):prev;
+ return S.cc.docs.filter(d=>d.fecha&&d.fecha.slice(0,7)<lim)}
+
+/* Reglas de control que salen de los formatos de arqueo */
+function alertas(C){
+ const A=[],add=(crit,rub,txt,acc)=>A.push({crit,rub,txt,acc});
+ C.lineas.forEach(l=>{if(!l.tc||Math.abs(l.saldo)<0.005)return;
+  if(l.saldo<0)add('Alta',l.t,`Faltante de ${m(-l.saldo)} en ${esc(l.t)}${l.resp?' (custodio: '+esc(titulo(l.resp))+')':''}.`,'Descontar mediante Solicitud de Anticipo/Préstamo y registrar la justificación.');
+  else add('Media',l.t,`Sobrante de ${m(l.saldo)} en ${esc(l.t)}.`,'Identificar el origen del sobrante y regularizarlo en el sistema.')});
+ // Cruce de fondos: un sobrante compensa exactamente un faltante de otro rubro
+ const c=C.lineas.filter(l=>l.tc&&Math.abs(l.saldo)>=0.005);
+ C.cruce=[];for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++)if(Math.abs(c[i].saldo+c[j].saldo)<0.005&&(C.cruce.push(c[i].t,c[j].t),true))
+  add('Alta',c[i].t+' / '+c[j].t,`El ${c[i].saldo>0?'sobrante':'faltante'} de ${esc(c[i].t)} compensa exactamente el ${c[j].saldo>0?'sobrante':'faltante'} de ${esc(c[j].t)} (${m(Math.abs(c[i].saldo))}): posible mezcla de fondos.`,'Separar físicamente los fondos. Si se confirma el cruce, ese faltante no se descuenta al custodio.');
+ if(S.rub.dg&&C.dg.t&&C.dg.ef>limiteDep())add('Alta','Depósito general',`Efectivo en depósito de ${m(C.dg.ef)}; el máximo permitido es ${m(limiteDep())}.`,'Validar si aplica la excepción (después de las 18:00 o sábado) y programar el retiro del blindado.');
+ if(S.rub.cc){S.cc.docs.forEach(d=>{if(val(d.valor)>25&&!d.aut)add('Media','Caja chica',`Gasto de ${m(val(d.valor))} (${esc(d.prov||d.tipo||'sin proveedor')}) supera $25 sin autorización registrada.`,'Solicitar la autorización o regularizar el gasto.')});
+  const ant=docsMesAnterior();if(ant.length)add('Media','Caja chica',`${ant.length} documento(s) de meses anteriores que ya debieron liquidarse.`,'Liquidar en la próxima reposición; la política fija el 20 de cada mes.');}
+ if(S.rub.fs){const p=pdvInfo(S.meta.pdv);if(p&&S.fs.fondo!==''&&val(S.fs.fondo)!==p.fondo)add('Media','Fondo suelto',`Fondo arqueado sobre ${m(val(S.fs.fondo))}; el estándar del nivel ${p.nivel} es ${m(p.fondo)}.`,'Confirmar con Tesorería el monto vigente y actualizar el fondo.')}
+ if(S.rub.cr)S.cr.forEach((cj,i)=>{const a=cj.docs.avances;if(a&&val(a.c)>0&&!val(a.v)){add('Baja','Caja '+esc(cj.estacion||i+1),`Se registraron ${val(a.c)} avance(s) de efectivo sin valor.`,'Completar el valor de los avances o corregir la cantidad.');return}if(a&&val(a.c)>0&&Math.abs(val(a.v)/val(a.c)-80)>=0.01)add('Baja','Caja '+(cj.estacion||i+1),`Avances de efectivo de ${m(val(a.v)/val(a.c))} en promedio; la regla es cada $80.`,'Recordar al cajero la entrega de avances por $80 con documento.')});
+ if(S.rub.fm)S.fm.rows.forEach((r,i)=>{const e=C.fm[i];if(e.est==='Vencido')add('Alta','Facturas manuales',e.dias<0?`Block ${esc(r.aut||'')} caducado hace ${-e.dias} días.`:`Block ${esc(r.aut||'')} en estado Vencido: caduca en ${e.dias} días (regla: 30 días o menos).`,'Solicitar un nuevo block autorizado por el SRI.');else if(e.est==='Por vencer')add('Media','Facturas manuales',`Block ${esc(r.aut||'')} vence en ${e.dias} días.`,'Programar la solicitud del nuevo block.')});
+ // Antecedentes de diferencias en POS del mismo custodio
+ if(S.hist&&S.hist.rows.length){const vistos=new Set();C.lineas.filter(l=>l.tc&&l.saldo<0&&l.resp).forEach(l=>{const k=norm(l.resp);if(vistos.has(k))return;vistos.add(k);const h=S.hist.rows.find(r=>norm(r[0])===k);if(h&&val(h[1])>0)add('Media','Antecedentes',`${esc(titulo(l.resp))} registra además faltantes de ${m(val(h[1]))} en sus cierres de caja ${S.hist.periodo?'de '+esc(S.hist.periodo):'del período'}.`,'Dar seguimiento a la reincidencia con el coordinador.')})}
+ // Faltantes de cierres de caja sin descontar (columna «Descuento realizado» del reporte)
+ if(S.hist&&S.hist.rows.length){const sd=S.hist.rows.filter(r=>val(r[3])>0);if(sd.length)add('Media','Excedentes y faltantes',`${sd.length} usuario(s) con faltantes de cierre sin descontar por ${m(sd.reduce((a,r)=>a+val(r[3]),0))}: ${esc(sd.map(r=>titulo(r[0])).join(', '))}.`,'Generar el descuento (Loan) de los faltantes pendientes.')}
+ // Rubros contados sin monto base
+ [['cc','Caja chica','el fondo asignado'],['fs','Fondo suelto','el fondo asignado'],['nd','Fondo suelto NODO','el fondo asignado'],['dg','Depósito general','el efectivo del consolidado de cierre']].forEach(([k,t,b])=>{if(S.rub[k]&&C[k].sb)add('Media',t,`${t} tiene conteo pero falta ${b}; no se calcula el saldo.`,'Registrar el valor base antes de cerrar el arqueo.')});
+ if(S.rub.cr)C.cr.forEach((o,i)=>{if(o.sb)add('Media','Caja '+esc(S.cr[i].estacion||i+1),`La caja ${esc(S.cr[i].estacion||'#'+(i+1))} tiene conteo pero falta la venta de la sesión; no se calcula el saldo.`,'Registrar la venta de la sesión POS de la caja.')});
+ // Comprobantes de caja chica contra el sistema
+ if(S.rub.cc){const ver=S.cc.docs.filter(d=>d.sis).length;
+  S.cc.docs.forEach(d=>{const id=esc((d.tipo||'Comprobante')+' '+(d.num||'')).trim(),dias=d.fecha?Math.round((new Date(fechaArqueo()+'T12:00:00')-new Date(d.fecha+'T12:00:00'))/864e5):null;
+   if(d.sis==='no')add('Media','Caja chica',`El comprobante «${id}» (${m(val(d.valor))}) no está registrado en el sistema${dias!=null&&dias>1?`; tiene ${dias} días`:''}.`,'Registrarlo según el manual DEMO-MAN-01 (máximo 24 horas después de la compra).');
+   else if(d.sis==='bor')add('Baja','Caja chica',`El comprobante «${id}» está en borrador: registrado pero sin confirmar.`,'Confirmar la factura en PDV › Compras › Facturas.')});
+  if(S.cc.docs.length&&!ver)add('Baja','Caja chica','Ningún comprobante de caja chica fue verificado contra el sistema.','Revisar en PDV › Compras › Facturas y en el reporte de gastos (DEMO-GAS-01).')}
+ // Comprobantes de caja chica repetidos
+ if(S.rub.cc){const vis={};S.cc.docs.forEach(d=>{const k=norm(d.tipo)+'|'+String(d.num||'').trim();if(!String(d.num||'').trim())return;vis[k]=(vis[k]||0)+1});Object.entries(vis).filter(([,n])=>n>1).forEach(([k])=>add('Media','Caja chica',`El comprobante ${esc(k.split('|')[1])} está registrado más de una vez.`,'Verificar si es un duplicado y eliminarlo.'))}
+ // Facturas manuales: secuencial físico distinto al del sistema, block inactivo
+ if(S.rub.fm)S.fm.rows.forEach(r=>{const f=String(r.sec||'').trim(),y=String(r.secSis||'').trim();
+  if(f&&y&&f.replace(/\D/g,'')!==y.replace(/\D/g,''))add('Alta','Facturas manuales',`La secuencia física ${esc(f)} no coincide con el secuencial del sistema ${esc(y)}.`,'Verificar facturas emitidas no registradas o anuladas y regularizar en el sistema.');
+  if(r.activo==='no')add('Media','Facturas manuales',`El block ${esc(f||r.aut||'')} no está activo en el POS.`,'Solicitar la activación del block o retirarlo del punto de venta.')});
+ // Facturas manuales: secuencia repetida o sin fecha de caducidad
+ if(S.rub.fm){const vis={};S.fm.rows.forEach((r,i)=>{const sq=String(r.sec||'').trim();if(sq)vis[sq]=(vis[sq]||0)+1;if(!r.cad&&(r.aut||r.sec))add('Baja','Facturas manuales',`El block ${esc(r.sec||r.aut)} no tiene fecha de caducidad; no se puede evaluar su vigencia.`,'Registrar la fecha de caducidad del block.')});
+  Object.entries(vis).filter(([,n])=>n>1).forEach(([k])=>add('Media','Facturas manuales',`La secuencia ${esc(k)} está registrada más de una vez.`,'Verificar el block físico y corregir el registro.'))}
+ const ord={Crítica:0,Alta:1,Media:2,Baja:3};
+ return A.sort((a,b)=>ord[a.crit]-ord[b.crit]);
+}
+
+/* ============ Pasos ============ */
+const PASOS=[
+ {id:'datos',t:'Datos del arqueo',c:''},
+ {id:'cc',t:'Caja chica',c:'DEMO-AUD-F201'},
+ {id:'fs',t:'Fondo suelto',c:'DEMO-AUD-F202'},
+ {id:'nd',t:'Fondo suelto NODO',c:'DEMO-AUD-F207'},
+ {id:'dg',t:'Depósito general',c:'DEMO-AUD-F203'},
+ {id:'cr',t:'Cajas registradoras',c:'DEMO-AUD-F204'},
+ {id:'fm',t:'Facturas manuales',c:'DEMO-AUD-F205'},
+ {id:'res',t:'Resumen',c:'DEMO-AUD-F206'},
+ {id:'acta',t:'Actas',c:''}];
+const paso=id=>PASOS.find(p=>p.id===id);
+const cerrado=()=>!!S.meta.cierre;
+const dis=()=>cerrado()?'disabled':'';
+
+function estadoPaso(p,C){
+ if(p.id==='datos'){const ok=S.meta.pdv&&S.meta.auditor&&S.meta.administrador;return ok?{txt:'Completo',cl:'est-ok',ic:'ok'}:{txt:'Por completar',cl:'',ic:'pend'}}
+ if(['cc','fs','nd','dg'].includes(p.id)){if(!S.rub[p.id])return{txt:'No aplica',cl:'',ic:'pend',off:1};if(C[p.id].sb)return{txt:p.id==='dg'?'Falta consolidado':'Falta fondo asignado',cl:'est-av',ic:'al'};const e=estado(C[p.id].saldo,C[p.id].t);return{txt:e.k==='pend'?e.txt:e.txt+(e.k==='ok'?'':' '+m(Math.abs(C[p.id].saldo))),cl:e.k==='ok'?'est-ok':e.k==='f'?'est-mal':e.k==='s'?'est-av':'',ic:e.ic}}
+ if(p.id==='cr'){if(!S.rub.cr)return{txt:'No aplica',cl:'',ic:'pend',off:1};if(C.cr.some(o=>o.sb))return{txt:'Falta venta de la sesión',cl:'est-av',ic:'al'};if(!C.crT.t)return{txt:'Pendiente',cl:'',ic:'pend'};const d=C.cr.filter(o=>o.t&&Math.abs(o.saldo)>=0.005).length;return d?{txt:d+' con diferencia',cl:'est-mal',ic:'al'}:{txt:'Cuadradas',cl:'est-ok',ic:'ok'}}
+ if(p.id==='fm'){if(!S.rub.fm)return{txt:'No aplica',cl:'',ic:'pend',off:1};if(!S.fm.rows.length)return{txt:'Pendiente',cl:'',ic:'pend'};const v=C.fm.filter(f=>f.est==='Vencido'||f.est==='Por vencer').length;return v?{txt:v+' por renovar',cl:'est-av',ic:'al'}:{txt:'Vigentes',cl:'est-ok',ic:'ok'}}
+ if(p.id==='ck'){if(!S.rub.ck)return{txt:'No aplica',cl:'',ic:'pend',off:1};if(C.ck.pend)return{txt:'Faltan '+C.ck.pend+' criterios',cl:'est-av',ic:'pend'};if(C.ck.p==null)return{txt:'Pendiente',cl:'',ic:'pend'};return{txt:pc(C.ck.p)+' · '+C.ck.e.t,cl:C.ck.e.cl==='ok'?'est-ok':C.ck.e.cl==='mal'?'est-mal':'est-av',ic:C.ck.pend?'pend':'ok'}}
+ if(p.id==='res')return{txt:C.alertas.length+' novedades',cl:C.alertas.length?'est-av':'',ic:'doc'};
+ if(p.id==='acta')return cerrado()?{txt:'Finalizado',cl:'est-ok',ic:'lock'}:{txt:'Sin finalizar',cl:'',ic:'pend'};
+}
+function pintarPasos(C){
+ $('#pasos').innerHTML=PASOS.map((p,i)=>{const e=estadoPaso(p,C);return `<button class="paso ${i===S.paso?'act':''} ${e.off?'off':''}" data-ir="${i}" ${i===S.paso?'aria-current="step"':''}>
+  <span class="num">${i+1}</span><span class="txt"><b>${p.t}</b><small class="${e.cl}">${ic(e.ic)}${esc(e.txt)}</small></span></button>`}).join('');
+}
+
+/* ============ Panel de cuadre en vivo ============ */
+function pintarCuadre(C){
+ const mx=Math.max(1,...C.lineas.map(l=>Math.abs(l.saldo)));
+ const filas=C.lineas.map(l=>{const w=l.tc?Math.max(Math.abs(l.saldo)>=0.005?6:0,Math.abs(l.saldo)/mx*100):0;const e=estado(l.saldo,l.tc);
+  const paso=PASOS.findIndex(p=>p.id===l.k);
+  return `<div class="cq-r" data-ir="${paso}" role="button" tabindex="0"><div class="l"><span>${esc(l.t)}</span><b class="${e.k==='f'?'est-mal':e.k==='s'?'est-av':e.k==='ok'?'est-ok':''}">${l.tc?ms(l.saldo):'—'}</b></div>
+  <div class="eje" aria-hidden="true"><i class="izq" style="width:${l.saldo<0?w:0}%"></i><span class="c"></span><i class="der" style="width:${l.saldo>0?w:0}%"></i></div></div>`}).join('');
+ $('#cuadre').innerHTML=`<div class="sec"><div class="cq-total"><small>Diferencia total encontrada</small>
+  <div class="grande ${C.bruto>0?'est-mal':''}">${m(C.bruto)}</div>
+  <div class="cq-par"><div class="cq-f"><small>Faltantes</small><strong>${m(Math.abs(C.falt))}</strong></div><div class="cq-s"><small>Sobrantes</small><strong>${m(C.sobr)}</strong></div></div></div>
+  ${filas||'<p class="vacio">Activa al menos un rubro.</p>'}
+  <p class="cq-pie">${C.contados} de ${C.lineas.length} rubros contados · ${C.cuadrados} cuadrados. ${Math.abs(C.neto)<0.005&&C.bruto>0?'El neto da cero, pero hay diferencias que se compensan entre rubros.':''}</p></div>`;
+ $('#movil-cuadre').innerHTML=`<span>Diferencia total<br><strong class="${C.bruto>0?'est-mal':''}">${m(C.bruto)}</strong></span><span>${C.cuadrados}/${C.contados} cuadrados</span><button class="btn mini" data-ir="${PASOS.findIndex(p=>p.id==='res')}">Ver resumen</button>`;
+}
+
+/* ============ Componentes ============ */
+function campo(lbl,path,{tipo='text',ph='',ayuda='',num:esNum=false,rr=false,lista=''}={}){
+ const v=getP(path);
+ return `<label class="campo"><span>${lbl}</span><input ${tipo!=='text'?`type="${tipo}"`:''} ${esNum?'inputmode="decimal" class="num-in" data-t="num"':''} data-k="${path}" ${rr?'data-rr':''} ${lista?`list="${lista}"`:''} value="${esc(v??'')}" placeholder="${esc(ph)}" ${dis()}>${ayuda?`<small>${ayuda}</small>`:''}</label>`;
+}
+function conteo(pref,C){
+ const o=getP(pref),c=C;
+ const fila=(d,g)=>{const k=dk(d),id=(pref+'-'+g+'-'+k).replace(/\./g,'-');return `<div class="den-r"><label for="${id}">$${nf.format(d).replace(/,00$/,'')}</label>
+  <input id="${id}" inputmode="tel" data-t="expr" data-k="${pref}.${g}.${k}" value="${esc((o[g]||{})[k]??'')}" placeholder="0" aria-label="Unidades de $${nf.format(d)}" ${dis()}>
+  <output data-out="den:${pref}.${g}.${k}">${m(d*val((o[g]||{})[k]))}</output></div>`};
+ return `<div class="conteo">
+  <div class="den"><div class="den-h"><span>Billetes</span><span class="auto">Unidades · total</span></div>${BIL.map(d=>fila(d,'bil')).join('')}
+   <div class="den-f"><span>Total billetes</span><span data-out="${pref}.bil">${m(c.bil)}</span></div></div>
+  <div class="den"><div class="den-h"><span>Monedas</span><span class="auto">Unidades · total</span></div>${MON.map(d=>fila(d,'mon')).join('')}
+   <div class="den-f"><span>Total monedas</span><span data-out="${pref}.mon">${m(c.mon)}</span></div></div></div>
+  <div class="total-ef"><small style="margin-right:auto;font-size:12px;color:var(--ink-3)">En unidades puedes escribir 29*20+15 (fundas de 20 más sueltas).</small>Efectivo existente <strong data-out="${pref}.ef">${m(c.ef)}</strong></div>`;
+}
+function bloqueSaldo(k,c,etqBase,etqDocs){
+ const e=estado(c.saldo,c.t);
+ return `<div class="saldo" data-out-html="saldo:${k}">${saldoHTML(c,etqBase,etqDocs,e)}</div>
+ <div class="ind" data-out-html="ind:${k}">${indHTML(c)}</div>`;
+}
+function saldoHTML(c,etqBase,etqDocs,e){
+ return `<div><small>${etqBase}</small><strong>${m(c.base)}</strong></div><div><small>Efectivo existente</small><strong>${m(c.ef)}</strong></div>
+ <div><small>${etqDocs}</small><strong>${m(c.docs)}</strong></div>
+ <div class="fin"><small>Saldo según arqueo</small><strong class="${e.k==='f'?'est-mal':e.k==='s'?'est-av':e.k==='ok'?'est-ok':''}">${c.t?ms(c.saldo):'—'}</strong><br><span class="badge ${e.cl}">${ic(e.ic)}${e.txt}</span></div>`;
+}
+function indHTML(c){
+ const b=c.base||0,f=x=>b?x/b:NaN;
+ return [['Billetes',c.bil],['Monedas',c.mon],['Documentos',c.docs]].map(([t,v])=>`<div><small>% disponibilidad en ${t.toLowerCase()}</small><strong>${pc(f(v))}</strong><div class="barra"><i style="width:${Math.min(100,(f(v)||0)*100)}%"></i></div></div>`).join('');
+}
+const ETQ={cc:['Fondo asignado','Documentos (gastos)'],fs:['Fondo asignado','Distribuido en cajas'],nd:['Fondo asignado','Distribuido en cajas'],dg:['Monto que debe haber','Transferencias y depósitos']};
+function obs(path,ph){return `<label class="campo" style="margin-top:16px"><span>Observaciones</span><textarea data-k="${path}" placeholder="${esc(ph)}" ${dis()}>${esc(getP(path)||'')}</textarea></label>`}
+function horaHTML(k){const h=S.horas[k];return h?`<span class="badge b-neu">${ic('reloj')}Conteo ${fHora(h)}</span>`:`<span class="badge b-neu">${ic('reloj')}Hora al primer conteo</span>`}
+function cabecera(p,desc,extra=''){const hk=['cc','fs','nd','dg','fm'].includes(p.id)&&S.rub[p.id]?p.id:null;return `<div class="sec-h"><div><h2>${p.t}</h2><p>${desc}</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${extra}${hk?`<span data-hora="${hk}">${horaHTML(hk)}</span>`:''}${p.c?`<span class="codigo">${p.c}</span>`:''}</div></div>`}
+function noAplica(k){return `<div class="sec">${cabecera(PASOS.find(p=>p.id===k),'Este rubro no se incluye en este arqueo.')}<button class="btn" data-act="activar" data-r="${k}" ${dis()}>Incluir ${RUBROS[k].toLowerCase()}</button></div>`}
+function navPie(){const a=S.paso>0?PASOS[S.paso-1]:null,s=S.paso<PASOS.length-1?PASOS[S.paso+1]:null;
+ return `<div class="nav-pie"><span>${a?`<button class="btn fant" data-ir="${S.paso-1}">${ic('izq')}${a.t}</button>`:''}</span><span>${s?`<button class="btn pri" data-ir="${S.paso+1}">Siguiente: ${s.t}${ic('chev')}</button>`:''}</span></div>`}
+
+/* ============ 1. Datos ============ */
+function vDatos(C){
+ const p=pdvInfo(S.meta.pdv);
+ return `<div class="sec">${cabecera(paso('datos'),'Lo que se registra aquí llena todos los formatos. Cuando el sistema de asignación esté enlazado, estos datos llegarán desde la auditoría asignada.')}
+ <h3 style="margin-top:0">Rubros a arquear</h3>
+ <div class="check-rub">${Object.entries(RUBROS).map(([k,t])=>`<label><input type="checkbox" data-rub="${k}" ${S.rub[k]?'checked':''} ${dis()}>${t}</label>`).join('')}</div>
+ <p style="margin:8px 0 16px;font-size:13px;color:var(--ink-3)">Marca solo los rubros que vas a arquear en este PDV; los demás no aparecen en los pasos ni en las actas.</p>
+ <div class="alerta inf">${ic('enlace')}<div><b>Viene de la agenda de auditorías.</b> En producción, el auditor abre el arqueo desde su asignación y el PDV, el equipo y el líder ya vienen cargados. En este prototipo se escriben a mano.</div></div>
+ <h3 style="margin-top:18px">Asignación</h3>
+ <div class="grid">${campo('ID de asignación','meta.asignacion',{ph:'Ej.: AUD-2025-0153'})}
+  <label class="campo"><span>Tipo de auditoría</span><input value="${esc(S.meta.tipo)}" disabled><small>Los arqueos se registran solo en auditoría parcial, en sitio.</small></label>
+  <label class="campo"><span>Auditor / responsable del arqueo</span><select data-k="meta.auditor" ${dis()}><option value="">Selecciona…</option>${AUDITORES.map(a=>`<option ${a===S.meta.auditor?'selected':''}>${esc(a)}</option>`).join('')}</select></label>
+</div>
+ <h3>Punto de venta</h3>
+ <div class="grid">
+  <label class="campo"><span>Empresa</span><select data-k="meta.empresa" data-rr ${dis()}>${Object.keys(EMPRESAS).map(e=>`<option ${e===S.meta.empresa?'selected':''}>${e}</option>`).join('')}</select></label>
+  ${campo('RUC','meta.ruc',{ph:'13 dígitos'})}
+  ${campo('Código del PDV','meta.pdv',{ph:'Ej.: AL269',lista:'lista-pdv',rr:true,ayuda:p?'':'Escribe el código; el nivel y el fondo se completan solos.'})}
+  ${campo('Administrador / custodio principal','meta.administrador',{ph:'Apellidos y nombres'})}</div>
+ ${p?`<div class="grid" style="margin-top:12px"><div class="campo"><span>Tipo de negocio</span><div class="dato">${titulo(p.negocio)}</div></div><div class="campo"><span>Máximo en depósito</span><div class="dato">${m(limiteDep())}</div></div></div>`:S.meta.pdv?`<div class="alerta av">${ic('al')}<div>El código ${esc(S.meta.pdv)} no está en la tabla de estandarización de fondos. El fondo suelto deberá ingresarse a mano.</div></div>`:''}
+ <h3>Datos de referencia del sistema</h3>
+ <div class="alerta inf">${ic('enlace')}<div>En producción estos valores se traerán de Odoo al abrir el arqueo, y el auditor solo los confirma. Aquí se escriben a mano y llenan cada formato.</div></div>
+ <div class="grid" style="margin-top:12px">${p?`<div class="campo"><span>Nivel de farmacia</span><div class="dato">Nivel ${p.nivel}</div></div>`:''}
+  ${campo('Fondo de caja chica','cc.fondo',{num:true})}
+  ${campo('Fondo suelto','fs.fondo',{num:true,ayuda:p?`Estándar nivel ${p.nivel}: ${m(p.fondo)}`:''})}
+  ${campo('Efectivo del consolidado (depósito)','dg.sistema',{num:true})}
+  ${campo('Fecha(s) de venta del depósito','dg.fechaVenta',{ph:'Ej.: 08/11/2026'})}</div>
+ <h3 style="font-size:14px">Venta actual por caja</h3>
+ <div class="tabla-w"><table class="ed"><thead><tr><th>Estación</th><th>Custodio (cajero)</th><th>Venta en sistema (sesión)</th><th>Fondo de apertura</th><th>Total a cuadrar</th></tr></thead><tbody>
+ ${S.cr.map((cj,i)=>`<tr><td><input data-k="cr.${i}.estacion" value="${esc(cj.estacion||'')}" placeholder="Ej.: AL269-ADM" ${dis()}></td><td><input data-k="cr.${i}.custodio" value="${esc(cj.custodio||'')}" placeholder="Apellidos y nombres" ${dis()}></td><td>${cj.tipo==='cerrada'?'<span style="color:var(--ink-3);font-size:13px">Caja cerrada</span>':`<input class="num-in" inputmode="decimal" data-t="num" data-k="cr.${i}.venta" value="${esc(cj.venta??'')}" ${dis()}>`}</td><td><input class="num-in" inputmode="decimal" data-t="num" data-k="cr.${i}.apertura" value="${esc(cj.apertura??'')}" ${dis()}></td><td class="r" data-out="cr.${i}.base">${m(C.cr[i].base)}</td></tr>`).join('')}
+ </tbody></table></div>
+ <button class="btn mini" style="margin-top:10px" data-act="caja" data-tipo="activa" ${dis()}>${ic('mas')}Agregar caja</button>
+ <h3 style="font-size:14px">Facturas manuales</h3>
+ <div class="tabla-w"><table class="ed"><thead><tr><th>N.º secuencia</th><th>N.º autorización</th><th>Fecha de vencimiento</th><th>Estado</th></tr></thead><tbody>
+ ${S.fm.rows.length?S.fm.rows.map((r,i)=>{const e=C.fm[i];const cl=e.est==='Vigente'?'b-ok':e.est==='Por vencer'?'b-av':e.est==='Vencido'?'b-mal':'b-neu';return `<tr><td><input data-k="fm.rows.${i}.sec" value="${esc(r.sec||'')}" ${dis()}></td><td><input data-k="fm.rows.${i}.aut" value="${esc(r.aut||'')}" ${dis()}></td><td><input type="date" data-rr data-k="fm.rows.${i}.cad" value="${esc(r.cad||'')}" ${dis()}></td><td><span class="badge ${cl}">${e.est}</span></td></tr>`}).join(''):'<tr><td colspan="4" class="vacio">Sin blocks registrados.</td></tr>'}
+ </tbody></table></div>
+ <button class="btn mini" style="margin-top:10px" data-act="agregar" data-p="fm.rows" ${dis()}>${ic('mas')}Agregar block</button>
+ </div>
+ <div class="sec"><details class="plegable"><summary>${ic('chev')}Qué resuelve frente al formato actual en Excel</summary>
+ <p style="color:var(--ink-2);margin:8px 0 14px">Problemas típicos de los arqueos en hojas de cálculo que este prototipo resuelve.</p>
+ <ul class="mejoras">
+  <li><div><b>Fechas con HOY() y AHORA().</b> Cambian cada vez que se abre el archivo y se pierde la hora real del arqueo.</div><div><b>Hora de inicio y cierre bloqueadas</b> al iniciar y al cerrar, con bitácora de cada acción.</div></li>
+  <li><div><b>Hojas copiadas de otro punto de venta.</b> Conteos y blocks de facturas que se repiten entre archivos.</div><div><b>Cada arqueo nace vacío</b> desde su asignación; los datos del PDV se escriben una vez.</div></li>
+  <li><div><b>Hojas sobrantes</b> con saldos que el resumen no toma.</div><div><b>El resumen se arma con todas las cajas registradas</b>; no hay hojas que copiar ni enlazar.</div></li>
+  <li><div><b>Fórmulas distintas</b> entre hojas del mismo resumen.</div><div><b>Una sola regla de saldo</b> para todos: efectivo + documentos − base.</div></li>
+  <li><div><b>Estados incoherentes</b> («Excelente/Regular») que comparan porcentajes sin relación con el cuadre.</div><div><b>Estado por cuadre:</b> Cuadrado, Faltante o Sobrante, con el monto.</div></li>
+  <li><div><b>Fondos tipeados a mano</b> aunque el estándar por nivel ya existe.</div><div><b>Fondo automático por PDV</b>, con ingreso manual que queda marcado.</div></li>
+ </ul></details></div>${navPie()}`;
+}
+
+/* ============ 2. Caja chica ============ */
+function vCC(C){
+ if(!S.rub.cc)return noAplica('cc');
+ const c=C.cc,dd=S.cc.docs;
+ return `<div class="sec">${cabecera(paso('cc'),'Cuenta el efectivo por denominación y registra los comprobantes de gasto que tiene el custodio.')}
+ <div class="grid">${campo('Fondo asignado','cc.fondo',{num:true,ayuda:'Varía por PDV según su nivel.'})}${campo('Custodio de caja chica','cc.custodio',{ph:S.meta.administrador||'Apellidos y nombres',ayuda:'Si queda vacío, se usa el administrador.'})}</div>
+ <h3>1. Efectivo existente</h3>${conteo('cc',c)}
+ <h3>2. Documentación existente</h3>
+ <div class="tabla-w"><table class="ed"><thead><tr><th>Fecha</th><th>Tipo de comprobante</th><th>N.º comprobante</th><th>Proveedor / autorizado</th><th>Valor</th><th>N.º retención</th><th>Retenido</th><th>Neto</th><th>Estado en sistema</th><th>Autorizado &gt;$25</th><th></th></tr></thead>
+ <tbody>${dd.length?dd.map((d,i)=>`<tr><td><input type="date" data-k="cc.docs.${i}.fecha" data-rr value="${esc(d.fecha||'')}" ${dis()}></td>
+  <td><select data-k="cc.docs.${i}.tipo" ${dis()}><option value="">—</option>${TIPOS_COMP.map(t=>`<option ${t===d.tipo?'selected':''}>${t}</option>`).join('')}</select></td>
+  <td><input data-k="cc.docs.${i}.num" value="${esc(d.num||'')}" ${dis()}></td><td><input data-k="cc.docs.${i}.prov" value="${esc(d.prov||'')}" ${dis()}></td>
+  <td><input class="num-in" inputmode="decimal" data-t="num" data-rr data-k="cc.docs.${i}.valor" value="${esc(d.valor??'')}" ${dis()}></td>
+  <td><input data-k="cc.docs.${i}.nret" value="${esc(d.nret||'')}" ${dis()}></td>
+  <td><input class="num-in" inputmode="decimal" data-t="num" data-k="cc.docs.${i}.ret" value="${esc(d.ret??'')}" ${dis()}></td>
+  <td class="r" data-out="ccdoc:${i}">${m(c.docsRows[i])}</td>
+  <td><select data-k="cc.docs.${i}.sis" data-rr ${dis()} style="min-width:150px">${ESTADOS_SIS.map(([v,t])=>`<option value="${v}" ${(d.sis||'')===v?'selected':''}>${t}</option>`).join('')}</select></td>
+  <td style="text-align:center"><input type="checkbox" data-chk="cc.docs.${i}.aut" ${d.aut?'checked':''} ${val(d.valor)>25?'':'disabled'} aria-label="Autorizado" ${dis()}></td>
+  <td><button class="btn fant mini" data-act="borrar" data-p="cc.docs" data-i="${i}" aria-label="Quitar comprobante" ${dis()}>${ic('bor')}</button></td></tr>`).join(''):`<tr><td colspan="11" class="vacio">Sin comprobantes. Si el custodio tiene gastos, agrégalos aquí.</td></tr>`}</tbody>
+ <tfoot><tr><td colspan="7">Total documentación</td><td class="r" data-out="cc.docs">${m(c.docs)}</td><td colspan="3"></td></tr></tfoot></table></div>
+ <button class="btn mini" style="margin-top:10px" data-act="agregar" data-p="cc.docs" ${dis()}>${ic('mas')}Agregar comprobante</button>
+ ${docsMesAnterior().length?`<div class="alerta av">${ic('al')}<div>Hay ${docsMesAnterior().length} documento(s) de meses anteriores. La política pide liquidarlos antes del 20 de cada mes.</div></div>`:''}
+ <h3>3. Saldo según arqueo</h3>${bloqueSaldo('cc',c,...ETQ.cc)}
+ ${obs('cc.obs','Ej.: Sobrante de $15,00 corresponde al fondo suelto, en monedas.')}</div>${navPie()}`;
+}
+
+/* ============ 3. Fondo suelto ============ */
+function vND(C){
+ if(!S.rub.nd)return noAplica('nd');
+ const c=C.nd;
+ return `<div class="sec">${cabecera(paso('nd'),'Solo para PDV que son nodo de abastecimiento. Cuenta el fondo de sueltos del nodo con el procedimiento de conteo y separación de monedas del NODO.')}
+ <div class="grid">${campo('Fondo asignado al NODO','nd.fondo',{num:true})}${campo('Custodio del fondo NODO','nd.custodio',{ph:S.meta.administrador||'Apellidos y nombres'})}</div>
+ <h3>1. Efectivo del custodio</h3>${conteo('nd',c)}
+ <h3>2. Distribuido en cajas</h3>
+ <div class="tabla-w"><table class="ed"><thead><tr><th>Caja</th><th>Valor</th><th></th></tr></thead><tbody>
+ ${S.nd.cajas.length?S.nd.cajas.map((x,i)=>`<tr><td><input data-k="nd.cajas.${i}.n" value="${esc(x.n)}" ${dis()}></td><td><input class="num-in" inputmode="decimal" data-t="num" data-k="nd.cajas.${i}.v" value="${esc(x.v??'')}" ${dis()}></td><td style="width:50px"><button class="btn fant mini" data-act="borrar" data-p="nd.cajas" data-i="${i}" aria-label="Quitar caja" ${dis()}>${ic('bor')}</button></td></tr>`).join(''):'<tr><td colspan="3" class="vacio">Sin valores distribuidos.</td></tr>'}
+ </tbody><tfoot><tr><td>Total distribuido</td><td class="r" data-out="nd.dist">${m(c.dist)}</td><td></td></tr></tfoot></table></div>
+ <button class="btn mini" style="margin-top:10px" data-act="agregar" data-p="nd.cajas" ${dis()}>${ic('mas')}Agregar caja</button>
+ <h3>3. Saldo según arqueo</h3>${bloqueSaldo('nd',c,...ETQ.nd)}
+ ${obs('nd.obs','Ej.: Conteo y separación de monedas conforme al procedimiento del NODO.')}</div>${navPie()}`;
+}
+function vFS(C){
+ if(!S.rub.fs)return noAplica('fs');
+ const c=C.fs,p=pdvInfo(S.meta.pdv);
+ return `<div class="sec">${cabecera(paso('fs'),'Cuenta el fondo para sueltos en poder del custodio y registra lo que está distribuido en las cajas de apertura.')}
+ <div class="grid">${campo('Fondo asignado','fs.fondo',{num:true,ayuda:p?(S.fs.manual?`Ingresado a mano. Estándar del nivel ${p.nivel}: ${m(p.fondo)}.`:`Automático: nivel ${p.nivel} de ${esc(p.codigo)}.`):'Elige el PDV para traerlo automáticamente.'})}
+  ${campo('Custodio del fondo suelto','fs.custodio',{ph:S.meta.administrador||'Apellidos y nombres'})}</div>
+ ${p&&S.fs.manual&&!cerrado()?`<button class="btn fant mini" style="margin-top:6px" data-act="fondoStd">Usar el fondo estándar (${m(p.fondo)})</button>`:''}
+ <h3>1. Efectivo del custodio</h3>${conteo('fs',c)}
+ <h3>2. Distribuido en cajas de apertura</h3>
+ <div class="tabla-w"><table class="ed"><thead><tr><th>Caja</th><th>Valor</th><th></th></tr></thead><tbody>
+ ${S.fs.cajas.map((x,i)=>`<tr><td><input data-k="fs.cajas.${i}.n" value="${esc(x.n)}" ${dis()}></td><td><input class="num-in" inputmode="decimal" data-t="num" data-k="fs.cajas.${i}.v" value="${esc(x.v??'')}" ${dis()}></td><td style="width:50px"><button class="btn fant mini" data-act="borrar" data-p="fs.cajas" data-i="${i}" aria-label="Quitar caja" ${dis()}>${ic('bor')}</button></td></tr>`).join('')}
+ </tbody><tfoot><tr><td>Total distribuido</td><td class="r" data-out="fs.dist">${m(c.dist)}</td><td></td></tr></tfoot></table></div>
+ <button class="btn mini" style="margin-top:10px" data-act="agregar" data-p="fs.cajas" ${dis()}>${ic('mas')}Agregar caja</button>
+ <div class="alerta inf">${ic('info')}<div>Si un PDV maneja moneda extranjera, el cálculo con tipo de cambio queda fuera de este prototipo. No se incluyó en el saldo porque el formato no define cómo se integra; queda por validar.</div></div>
+ <h3>3. Saldo según arqueo</h3>${bloqueSaldo('fs',c,...ETQ.fs)}
+ ${obs('fs.obs','Ej.: Monedas de $0,05 sin separar en bultos pequeños.')}</div>${navPie()}`;
+}
+
+/* ============ 4. Depósito general ============ */
+function filasMov(path,etqNum,etqHora){
+ const rows=getP(path);
+ return `<div class="tabla-w"><table class="ed"><thead><tr><th>Fecha</th><th>Entidad bancaria</th><th>${etqNum}</th><th>${etqHora}</th><th>Valor</th><th></th></tr></thead><tbody>
+ ${rows.length?rows.map((r,i)=>`<tr><td><input type="date" data-k="${path}.${i}.fecha" value="${esc(r.fecha||'')}" ${dis()}></td><td style="min-width:200px"><input list="lista-bancos" data-k="${path}.${i}.banco" value="${esc(r.banco||'')}" placeholder="Elige o escribe" ${dis()}></td><td><input data-k="${path}.${i}.num" value="${esc(r.num||'')}" ${dis()}></td><td><input type="time" data-k="${path}.${i}.hora" value="${esc(r.hora||'')}" ${dis()}></td><td><input class="num-in" inputmode="decimal" data-t="num" data-k="${path}.${i}.valor" value="${esc(r.valor??'')}" ${dis()}></td><td style="width:50px"><button class="btn fant mini" data-act="borrar" data-p="${path}" data-i="${i}" aria-label="Quitar fila" ${dis()}>${ic('bor')}</button></td></tr>`).join(''):`<tr><td colspan="6" class="vacio">Sin registros.</td></tr>`}
+ </tbody></table></div><button class="btn mini" style="margin-top:10px" data-act="agregar" data-p="${path}" ${dis()}>${ic('mas')}Agregar</button>`;
+}
+function vDG(C){
+ if(!S.rub.dg)return noAplica('dg');
+ const c=C.dg;
+ return `<div class="sec">${cabecera(paso('dg'),'Compara lo que hay en caja fuerte, transferencias y depósitos contra el reporte de ventas del sistema.')}
+ <div class="grid">${campo('Efectivo según consolidado de cierre','dg.sistema',{num:true,ayuda:'Forma de pago EFECTIVO del reporte de consolidado (Punto de venta › Reportes).'})}${campo('Fecha(s) de venta','dg.fechaVenta',{ph:'Ej.: 17/11/2026 o 14-15-16/11/2026'})}${campo('Custodio del depósito','dg.custodio',{ph:S.meta.administrador||'Apellidos y nombres'})}</div>
+ <div class="grid" style="margin-top:12px">${campo('(+) Sobrantes de los cierres','dg.sob',{num:true,ayuda:'Sobrantes de efectivo de las sesiones de esas fechas.'})}${campo('(−) Faltantes de los cierres','dg.falt',{num:true,ayuda:'Faltantes de efectivo de las sesiones de esas fechas.'})}
+  <div class="campo"><span>Monto que debe haber en depósito</span><div class="dato" data-out="dg.base">${m(c.base)}</div><small>Consolidado + sobrantes − faltantes.</small></div></div>
+ <h3>1. Efectivo en caja fuerte</h3>${conteo('dg',c)}
+ <div data-out-html="dgmax">${c.ef>limiteDep()?`<div class="alerta mal">${ic('al')}<div>El efectivo en depósito (${m(c.ef)}) supera el máximo de ${m(limiteDep())}. Verifica si aplica la excepción de después de las 18:00 o del sábado.</div></div>`:''}</div>
+ <h3>2. Transferencias</h3>${filasMov('dg.transf','N.º transferencia','Hora')}
+ <h3>3. Depósitos y avances</h3>${filasMov('dg.dep','N.º papeleta','Hora del depósito')}
+ <h3>4. Saldo según arqueo</h3>${bloqueSaldo('dg',c,...ETQ.dg)}
+ ${obs('dg.obs','Ej.: Avances de $100 sin firma de quien recibe.')}</div>${navPie()}`;
+}
+
+/* ============ 5. Cajas registradoras ============ */
+function vCR(C){
+ if(!S.rub.cr)return noAplica('cr');
+ return `<div class="sec">${cabecera(paso('cr'),'Una ficha por estación. Las cajas cerradas se cuentan contra su fondo de apertura.',`<button class="btn mini" data-act="caja" data-tipo="activa" ${dis()}>${ic('mas')}Caja activa</button><button class="btn mini" data-act="caja" data-tipo="cerrada" ${dis()}>${ic('mas')}Caja cerrada</button>`)}
+ ${S.cr.map((cj,i)=>{const c=C.cr[i];return `<div class="caja"><div class="caja-h"><h3>${cj.tipo==='cerrada'?'Caja cerrada':'Caja activa'} ${i+1}</h3><span data-hora="cr.${i}">${horaHTML('cr.'+i)}</span>
+  <button class="btn fant mini" data-act="borrar" data-p="cr" data-i="${i}" ${S.cr.length<2?'disabled':''} ${dis()}>${ic('bor')}Quitar</button></div>
+  <div class="grid">${campo('Estación','cr.'+i+'.estacion',{ph:'Ej.: AL269-ADM'})}${campo('Custodio (cajero)','cr.'+i+'.custodio',{ph:'Apellidos y nombres',rr:true})}
+  ${cj.tipo==='cerrada'?'':campo('Venta en sistema (sesión POS)','cr.'+i+'.venta',{num:true,ayuda:'Valor de la sesión en progreso.'})}
+  ${campo('Fondo de apertura','cr.'+i+'.apertura',{num:true,ayuda:'Se suma solo; por defecto $50.'})}
+  <div class="campo"><span>${cj.tipo==='cerrada'?'Total a cuadrar':'Total a cuadrar (venta + fondo)'}</span><div class="dato" data-out="cr.${i}.base">${m(c.base)}</div></div></div>
+  <h3>Efectivo</h3>${conteo('cr.'+i,c)}
+  ${cj.tipo==='activa'?`<h3>Documentos en caja</h3><div class="tabla-w"><table class="ed"><thead><tr><th>Forma de pago (distinta del efectivo)</th><th>Cantidad</th><th>Valor</th><th>Observación</th><th></th></tr></thead><tbody>
+  ${DOCS_CR.map(([k,t])=>`<tr><td>${t}</td><td><input class="num-in" inputmode="numeric" data-t="num" data-k="cr.${i}.docs.${k}.c" value="${esc((cj.docs[k]||{}).c??'')}" ${dis()}></td><td><input class="num-in" inputmode="decimal" data-t="num" data-k="cr.${i}.docs.${k}.v" value="${esc((cj.docs[k]||{}).v??'')}" ${dis()}></td><td><input data-k="cr.${i}.docs.${k}.o" value="${esc((cj.docs[k]||{}).o||'')}" ${dis()}></td><td></td></tr>`).join('')}
+  ${(cj.otros||[]).map((x,j)=>`<tr><td><input data-k="cr.${i}.otros.${j}.n" value="${esc(x.n||'')}" placeholder="Forma de pago" ${dis()}></td><td><input class="num-in" inputmode="numeric" data-t="num" data-k="cr.${i}.otros.${j}.c" value="${esc(x.c??'')}" ${dis()}></td><td><input class="num-in" inputmode="decimal" data-t="num" data-k="cr.${i}.otros.${j}.v" value="${esc(x.v??'')}" ${dis()}></td><td><input data-k="cr.${i}.otros.${j}.o" value="${esc(x.o||'')}" ${dis()}></td><td style="width:50px"><button class="btn fant mini" data-act="borrar" data-p="cr.${i}.otros" data-i="${j}" aria-label="Quitar forma de pago" ${dis()}>${ic('bor')}</button></td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="2">Total documentos</td><td class="r" data-out="cr.${i}.docs">${m(c.docs)}</td><td colspan="2"></td></tr></tfoot></table></div>
+  <button class="btn mini" style="margin-top:10px" data-act="agregar" data-p="cr.${i}.otros" ${dis()}>${ic('mas')}Agregar otra forma de pago</button>`:''}
+  <div class="saldo" data-out-html="saldo:cr.${i}">${saldoHTML(c,cj.tipo==='cerrada'?'Fondo de apertura':'Venta + fondo de apertura','Formas de pago',estado(c.saldo,c.t))}</div>
+  ${obs('cr.'+i+'.obs','Ej.: Valores en caja de plumas; documentos en el área de caja.')}</div>`}).join('')}
+ </div>${navPie()}`;
+}
+
+/* ============ 6. Facturas manuales ============ */
+function vFM(C){
+ if(!S.rub.fm)return noAplica('fm');
+ return `<div class="sec">${cabecera(paso('fm'),'Registra cada block de facturas manuales. Verifica en la estación del administrador que el block esté activo en el POS y que el secuencial del sistema coincida con el físico.')}
+ <div class="grid">${campo('N.º de cajas registradoras','fm.ncajas',{num:true})}<div class="campo"><span>Reglas de estado</span><div class="dato" style="font-weight:500;font-size:13px">Vigente: 91 días o más · Por vencer: 31 a 90 · Vencido: 30 o menos</div></div></div>
+ <h3>Blocks de facturas</h3>
+ <div class="tabla-w"><table class="ed"><thead><tr><th>N.º autorización</th><th>Fecha de caducidad</th><th>Días</th><th>Estado</th><th>Secuencia física</th><th>Secuencial en sistema</th><th>Activo en POS</th><th>Estación</th><th>Observaciones</th><th></th></tr></thead><tbody>
+ ${S.fm.rows.length?S.fm.rows.map((r,i)=>{const e=C.fm[i];const cl=e.est==='Vigente'?'b-ok':e.est==='Por vencer'?'b-av':e.est==='Vencido'?'b-mal':'b-neu';return `<tr><td><input data-k="fm.rows.${i}.aut" value="${esc(r.aut||'')}" ${dis()}></td><td><input type="date" data-k="fm.rows.${i}.cad" data-rr value="${esc(r.cad||'')}" ${dis()}></td><td class="r">${e.dias??'—'}</td><td><span class="badge ${cl}">${e.est}</span></td><td><input data-k="fm.rows.${i}.sec" data-rr value="${esc(r.sec||'')}" ${dis()}></td><td><input data-k="fm.rows.${i}.secSis" data-rr value="${esc(r.secSis||'')}" placeholder="Del POS" ${dis()}></td><td><select data-k="fm.rows.${i}.activo" data-rr ${dis()}><option value="">—</option><option value="si" ${r.activo==='si'?'selected':''}>Sí</option><option value="no" ${r.activo==='no'?'selected':''}>No</option></select></td><td><input data-k="fm.rows.${i}.est" value="${esc(r.est||'')}" ${dis()}></td><td><input data-k="fm.rows.${i}.obs" value="${esc(r.obs||'')}" ${dis()}></td><td style="width:50px"><button class="btn fant mini" data-act="borrar" data-p="fm.rows" data-i="${i}" aria-label="Quitar block" ${dis()}>${ic('bor')}</button></td></tr>`}).join(''):`<tr><td colspan="10" class="vacio">Sin blocks registrados.</td></tr>`}
+ </tbody></table></div><button class="btn mini" style="margin-top:10px" data-act="agregar" data-p="fm.rows" ${dis()}>${ic('mas')}Agregar block</button>
+ ${obs('fm.obs','Ej.: Block en el sistema sale caducado y el físico tiene fecha 05/07/2026.')}</div>${navPie()}`;
+}
+
+/* ============ 8. Resumen ============ */
+function obsCompuesta(){
+ const p=[];
+ if(S.rub.cc&&S.cc.obs)p.push('Caja chica: '+S.cc.obs.trim());
+ if(S.rub.fs&&S.fs.obs)p.push('Fondo suelto: '+S.fs.obs.trim());
+ if(S.rub.nd&&S.nd.obs)p.push('Fondo suelto NODO: '+S.nd.obs.trim());
+ if(S.rub.dg&&S.dg.obs)p.push('Depósito general: '+S.dg.obs.trim());
+ if(S.rub.cr)S.cr.forEach((c,i)=>{if(c.obs)p.push(`Caja ${c.estacion||i+1}${c.custodio?' ('+titulo(c.custodio)+')':''}: `+c.obs.trim())});
+ if(S.rub.fm&&S.fm.obs)p.push('Facturas manuales: '+S.fm.obs.trim());
+ return p.join('\n');
+}
+function faltantesPorPersona(C){
+ const mp={};C.lineas.filter(l=>l.tc&&l.saldo<0).forEach(l=>{const k=titulo(l.resp||'Sin custodio');(mp[k]=mp[k]||{n:k,v:0,rub:[]});mp[k].v=r2(mp[k].v-l.saldo);mp[k].rub.push(l.t+((C.cruce||[]).includes(l.t)?' (posible cruce de fondos)':''))});
+ return Object.values(mp).sort((a,b)=>b.v-a.v);
+}
+function vRES(C){
+ const fp=faltantesPorPersona(C);
+ return `<div class="kpis">
+  <div class="kpi"><small>Diferencia total</small><strong class="${C.bruto>0?'est-mal':''}">${m(C.bruto)}</strong><p>Faltantes y sobrantes sin compensar</p></div>
+  <div class="kpi"><small>Rubros cuadrados</small><strong>${C.cuadrados} de ${C.contados}</strong><p>${C.lineas.length-C.contados?C.lineas.length-C.contados+' sin contar':'Todos contados'}</p></div>
+  <div class="kpi"><small>Valores a descontar</small><strong class="${C.falt<0?'est-mal':''}">${m(Math.abs(C.falt))}</strong><p>${faltantesPorPersona(C).length} responsable(s)</p></div>  <div class="kpi"><small>Novedades de control</small><strong>${C.alertas.length}</strong><p>${C.alertas.filter(a=>a.crit==='Alta').length} de criticidad alta</p></div></div>
+ <div class="sec">${cabecera(paso('res'),'Resumen de Arqueo General con la misma estructura del F206 del Excel. Se llena solo con lo registrado en cada formato.',`<button class="btn mini" data-act="impRes" ${cerrado()?'':'disabled title="Disponible al finalizar el arqueo"'}>${ic('imp')}Imprimir F206</button>`)}
+ ${fm018Pantalla(C)}
+ <h3>Novedades de control</h3>
+ ${C.alertas.length?`<div class="lista-al">${C.alertas.map(a=>`<div class="al-i"><span class="badge ${a.crit==='Alta'||a.crit==='Crítica'?'b-mal':a.crit==='Media'?'b-av':'b-neu'}">${ic('al')}${a.crit}</span><div><p>${a.txt}</p><small>${esc(a.rub)} · Acción: ${a.acc}</small></div></div>`).join('')}</div><p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">Criticidad sugerida según la escala de la norma de informes de Auditoría Interna. El auditor la confirma en el acta.</p>`:'<p class="vacio">Sin novedades con lo registrado hasta ahora.</p>'}
+ ${fp.length?`<h3>Valores a descontar</h3><p style="margin:0 0 8px;color:var(--ink-2);font-size:14px">Según la certificación de los formatos, todo faltante se descuenta con la Solicitud de Anticipo/Préstamo. Esta tabla es la base para generar el Loan. Un faltante marcado como posible cruce de fondos se confirma antes de descontarlo.</p>
+ <div class="tabla-w"><table class="rt"><thead><tr><th style="text-align:left">Responsable</th><th style="text-align:left">Rubro</th><th>Valor</th></tr></thead><tbody>${fp.map(f=>`<tr><td>${esc(f.n)}</td><td>${esc(f.rub.join(', '))}</td><td class="r est-mal">${m(f.v)}</td></tr>`).join('')}</tbody></table></div>`:''}
+ <h3>Reporte de excedentes y faltantes</h3>
+ <p style="margin:0 0 8px;color:var(--ink-2);font-size:14px">Diferencias de los cierres de caja por usuario, agrupadas en el período de corte. Faltantes y sobrantes se suman sin compensarse: una diferencia pequeña repetida da un acumulado alto. En producción se leerán de las sesiones de POS en Odoo.</p>
+ <div class="grid" style="margin-bottom:10px">${campo('Período del reporte','hist.periodo',{ph:'Ej.: octubre de 2026',rr:true})}
+  <label class="campo"><span>Criterio de corte</span><select data-k="hist.corte" ${dis()}>${['Mensual (mes en curso)','Semanal','Otro'].map(o=>`<option ${o===(S.hist.corte||'Mensual (mes en curso)')?'selected':''}>${o}</option>`).join('')}</select><small>Pendiente unificar entre auditores.</small></label></div>
+ <div class="tabla-w"><table class="ed"><thead><tr><th>Usuario</th><th>Faltantes</th><th>Sobrantes</th><th>Acumulado sin compensar</th><th>Faltantes sin descontar</th><th>Tendencia</th><th></th></tr></thead><tbody>
+ ${S.hist.rows.length?S.hist.rows.map((r,i)=>`<tr><td><input data-k="hist.rows.${i}.0" data-rr value="${esc(r[0]||'')}" placeholder="Apellidos y nombres" ${dis()}></td><td><input class="num-in" inputmode="decimal" data-t="num" data-rr data-k="hist.rows.${i}.1" value="${esc(r[1]??'')}" ${dis()}></td><td><input class="num-in" inputmode="decimal" data-t="num" data-rr data-k="hist.rows.${i}.2" value="${esc(r[2]??'')}" ${dis()}></td><td class="r"><b>${m(val(r[1])+val(r[2]))}</b></td><td><input class="num-in" inputmode="decimal" data-t="num" data-rr data-k="hist.rows.${i}.3" value="${esc(r[3]??'')}" title="Faltantes con «Descuento realizado = FALSO»" ${dis()}></td><td>${tendencia(r)}</td><td style="width:50px"><button class="btn fant mini" data-act="borrar" data-p="hist.rows" data-i="${i}" aria-label="Quitar usuario" ${dis()}>${ic('bor')}</button></td></tr>`).join(''):'<tr><td colspan="7" class="vacio">Sin registros.</td></tr>'}
+ </tbody>${S.hist.rows.length?`<tfoot><tr><td>Total</td><td class="r">${m(S.hist.rows.reduce((a,r)=>a+val(r[1]),0))}</td><td class="r">${m(S.hist.rows.reduce((a,r)=>a+val(r[2]),0))}</td><td class="r">${m(S.hist.rows.reduce((a,r)=>a+val(r[1])+val(r[2]),0))}</td><td class="r">${m(S.hist.rows.reduce((a,r)=>a+val(r[3]),0))}</td><td colspan="2"></td></tr></tfoot>`:''}</table></div>
+ <button class="btn mini" style="margin-top:10px" data-act="agregar" data-p="hist.rows" ${dis()}>${ic('mas')}Agregar usuario</button>
+ <h3>Observaciones generales</h3>
+ <label class="campo"><span class="sr">Observaciones generales</span><textarea data-k="res.obs" style="min-height:120px" placeholder="Escribe o compón desde las observaciones de cada formato." ${dis()}>${esc(S.res.obs)}</textarea></label>
+ <button class="btn mini" style="margin-top:8px" data-act="componer" ${dis()}>${ic('chispa')}Componer desde cada formato</button>
+ <h3>Novedades adicionales</h3>
+ <label class="campo"><span>Hechos que no son de valores (orden, seguridad, documentos, atención)</span><textarea data-k="res.nov" style="min-height:100px" placeholder="Ej.: Caja fuerte abierta. Medicina en el área de caja. Facturación a terceros." ${dis()}>${esc(S.res.nov||'')}</textarea><small>Una novedad por línea. Aparecen en el resumen impreso y en el acta.</small></label>
+ </div>${navPie()}`;
+}
+
+/* ============ 9. Acta ============ */
+const tendencia=r=>{const f=val(r[1]),so=val(r[2]);return !f&&!so?'—':f>so?'<span class="badge b-mal">Más faltantes</span>':so>f?'<span class="badge b-av">Más sobrantes</span>':'<span class="badge b-neu">Igual</span>'};
+const histFilas=()=>S.hist.rows.filter(r=>String(r[0]||'').trim()||val(r[1])||val(r[2])||val(r[3]));
+/* ============ DEMO-AUD-F206 Resumen de Arqueo General: misma estructura que el Excel ============ */
+function fm018(C){
+ const est=(s,t)=>estado(s,t);
+ const D=S.rub.cr?S.cr.map((cj,i)=>({col:titulo(cj.custodio)||'—',est:cj.estacion||'',base:C.cr[i].base,docs:C.cr[i].docs,ef:C.cr[i].ef,saldo:C.cr[i].saldo,t:C.cr[i].t})):null;
+ const fmObs=S.fm.obs||(S.fm.rows.length?S.fm.rows.map((r,i)=>`Block ${r.sec||r.aut||i+1}: ${C.fm[i].est}${r.cad?' hasta '+fFecha(r.cad):''}`).join('. '):'Sin novedad');
+ const crEst=C.crT.t?(C.cr.some(o=>o.t&&Math.abs(o.saldo)>=0.005)?{txt:'Con diferencia',k:'f'}:{txt:'Cuadrado',k:'ok'}):{txt:'Pendiente',k:'pend'};
+ const ind=[];
+ if(S.rub.cc)ind.push({r:'Caja Chica',e:est(C.cc.saldo,C.cc.t),c:C.cc});
+ if(S.rub.fs)ind.push({r:'Fondos Sueltos',e:est(C.fs.saldo,C.fs.t),c:C.fs});
+ if(S.rub.dg)ind.push({r:'Depósito General',e:est(C.dg.saldo,C.dg.t),c:C.dg});
+ if(S.rub.cr)ind.push({r:'Cajas Registradoras',e:crEst,c:C.crT});
+ const N=S.rub.nd?{col:titulo(custodio('nd'))||'—',base:C.nd.base,docs:C.nd.dist,ef:C.nd.ef,saldo:C.nd.saldo,t:C.nd.t}:null;
+ if(S.rub.nd)ind.splice(S.rub.cc&&S.rub.fs?2:S.rub.cc||S.rub.fs?1:0,0,{r:'Fondos Sueltos (NODO)',e:est(C.nd.saldo,C.nd.t),c:C.nd});
+ return {N,fecha:fechaArqueo(),
+  A:S.rub.cc?{base:C.cc.base,docs:C.cc.docs,ef:C.cc.ef,saldo:C.cc.saldo,t:C.cc.t}:null,
+  B:S.rub.fs?{base:C.fs.base,docs:C.fs.dist,ef:C.fs.ef,saldo:C.fs.saldo,t:C.fs.t}:null,
+  Cd:S.rub.dg?{fv:S.dg.fechaVenta,base:C.dg.base,docs:C.dg.docs,ef:C.dg.ef,saldo:C.dg.saldo,t:C.dg.t}:null,
+  D,E:S.rub.fm?fmObs:null,ind,
+  obs:(S.res.obs||obsCompuesta()).split('\n').map(x=>x.trim()).filter(Boolean),
+  nov:(S.res.nov||'').split('\n').map(x=>x.trim()).filter(Boolean)};
+}
+const CERT_F206=['Que los valores auditados garantizan su buen uso y desempeño en beneficio de la empresa.',
+ 'Que el efectivo y justificantes indicados fueron verificados en mi presencia y devueltos al custodio al finalizar el arqueo existente.',
+ 'Que los formatos de arqueos realizados deben ser impresos siempre y cuando presenten saldos con no conformidades.',
+ 'Que todo valor que resultare faltante será descontado a través del formato Solicitud de Anticipo/Préstamo.'];
+const pctI=(v,b)=>b?pc(v/b):'—';
+/* Vista en pantalla del F206 */
+function fm018Pantalla(C){
+ const F=fm018(C);
+ const sal=(x)=>{if(!x.t)return '<td class="r">—</td>';const e=estado(x.saldo,true);return `<td class="r ${e.k==='f'?'est-mal':e.k==='s'?'est-av':''}">${ms(x.saldo)}</td>`};
+ const bloque=(tit,cab,filas)=>`<tr class="fm-sec"><td rowspan="${filas.length+1}"><b>${tit}</b></td>${cab.map(h=>`<th>${h}</th>`).join('')}</tr>${filas.join('')}`;
+ let t='';
+ if(F.A)t+=bloque('A. Arqueo Caja Chica',['Fecha arqueo','Fondo asignado','Documentos (gastos)','Efectivo existente','Saldo según arqueo'],[`<tr><td class="c">${fFecha(F.fecha)}</td><td class="r">${m(F.A.base)}</td><td class="r">${m(F.A.docs)}</td><td class="r">${m(F.A.ef)}</td>${sal(F.A)}</tr>`]);
+ if(F.B)t+=bloque('B. Arqueo Fondos Sueltos',['Fecha arqueo','Fondo asignado','Valores distribuidos en cajas','Efectivo existente','Saldo según arqueo'],[`<tr><td class="c">${fFecha(F.fecha)}</td><td class="r">${m(F.B.base)}</td><td class="r">${m(F.B.docs)}</td><td class="r">${m(F.B.ef)}</td>${sal(F.B)}</tr>`]);
+ if(F.Cd)t+=bloque('C. Arqueo Depósito General',['Fecha de venta','Reporte de sistema','Documentos','Efectivo existente','Saldo según arqueo'],[`<tr><td class="c">${esc(F.Cd.fv||'—')}</td><td class="r">${m(F.Cd.base)}</td><td class="r">${m(F.Cd.docs)}</td><td class="r">${m(F.Cd.ef)}</td>${sal(F.Cd)}</tr>`]);
+ if(F.D)t+=bloque('D. Arqueo Cajas Registradoras',['Colaborador','Reporte de sistema','Documentos','Efectivo existente','Saldo según arqueo'],F.D.map(d=>`<tr><td>${esc(d.col)}${d.est?`<br><small style="color:var(--ink-3)">${esc(d.est)}</small>`:''}</td><td class="r">${m(d.base)}</td><td class="r">${m(d.docs)}</td><td class="r">${m(d.ef)}</td>${sal(d)}</tr>`));
+ if(F.N)t+=bloque('E. Arqueo NODO',['Colaborador','Fondo asignado','Distribuido en cajas','Efectivo existente','Saldo según arqueo'],[`<tr><td>${esc(F.N.col)}</td><td class="r">${m(F.N.base)}</td><td class="r">${m(F.N.docs)}</td><td class="r">${m(F.N.ef)}</td>${sal(F.N)}</tr>`]);
+ if(F.E!=null)t+=`<tr class="fm-sec"><td rowspan="2"><b>${F.N?'F':'E'}. Arqueo Facturas Manuales</b></td><th colspan="5">Observaciones del arqueo de facturas manuales</th></tr><tr><td colspan="5">${esc(F.E)}</td></tr>`;
+ return `<h3>1. Reporte de arqueo de valores</h3><div class="tabla-w"><table class="rt fm018">${t}</table></div>
+ <h3>2. Indicadores</h3><div class="tabla-w"><table class="rt"><thead><tr><th style="text-align:left">Rubro</th><th style="text-align:left">Objetivo</th><th>Estado</th><th>Billetes</th><th>Monedas</th><th>Documentos</th></tr></thead><tbody>
+ ${F.ind.map(x=>`<tr><td>${x.r}</td><td>Disponibilidad en especie monetaria</td><td class="c"><span class="badge ${x.e.k==='ok'?'b-ok':x.e.k==='s'?'b-av':x.e.k==='pend'?'b-neu':'b-mal'}">${x.e.txt}</span></td><td class="r">${pctI(x.c.bil,x.c.base)}</td><td class="r">${pctI(x.c.mon,x.c.base)}</td><td class="r">${pctI(x.c.docs,x.c.base)}</td></tr>`).join('')}
+ </tbody></table></div>
+ <p style="font-size:13px;color:var(--ink-3);margin:6px 0 0">Estado según el cuadre del rubro. La disponibilidad en monedas es determinante en fondos sueltos, porque es el cambio para operar; en caja chica, depósito y cajas es informativa: tener más billetes no es una novedad.</p>`;
+}
+function tablaHist(){const F=histFilas(),sum=k=>F.reduce((a,r)=>a+val(r[k]),0);
+ return `<table class="dt"><thead><tr><th>Usuario</th><th>Faltantes</th><th>Sobrantes</th><th>Acumulado sin compensar</th><th>Faltantes sin descontar</th><th>Tendencia</th></tr></thead><tbody>${F.map(r=>{const f=val(r[1]),so=val(r[2]),sd=val(r[3]);return `<tr><td>${esc(titulo(r[0])||'—')}</td><td class="r">${f?`<span class="adv">${m(f)}</span>`:m(0)}</td><td class="r">${m(so)}</td><td class="r"><b>${m(f+so)}</b></td><td class="r">${sd?`<span class="adv">${m(sd)}</span>`:m(0)}</td><td class="c">${!f&&!so?'—':f>so?'<span class="adv">Más faltantes</span>':so>f?'Más sobrantes':'Igual'}</td></tr>`}).join('')}</tbody>
+ <tfoot><tr><td>Total</td><td class="r">${m(sum(1))}</td><td class="r">${m(sum(2))}</td><td class="r">${m(sum(1)+sum(2))}</td><td class="r">${m(sum(3))}</td><td></td></tr></tfoot></table>`}
+function resumenHTML(C){
+ const M=S.meta,F=fm018(C),adv=(c,t)=>c?`<span class="adv">${t}</span>`:t;
+ const sal=x=>x.t?`<td class="r">${adv(Math.abs(x.saldo)>=0.005,ms(x.saldo))}</td>`:'<td class="r">—</td>';
+ const bloque=(tit,cab,filas)=>`<tr><td class="lab" rowspan="${filas.length+1}">${tit}</td>${cab.map(h=>`<th>${h}</th>`).join('')}</tr>${filas.join('')}`;
+ let t='';
+ if(F.A)t+=bloque('A. Arqueo Caja Chica',['Fecha Arqueo','Fondo Asignado','Documentos (Gastos)','Efectivo Existente','Saldos según Arqueo'],[`<tr><td class="c">${fFecha(F.fecha)}</td><td class="r">${m(F.A.base)}</td><td class="r">${m(F.A.docs)}</td><td class="r">${m(F.A.ef)}</td>${sal(F.A)}</tr>`]);
+ if(F.B)t+=bloque('B. Arqueo Fondos Sueltos',['Fecha Arqueo','Fondo Asignado','Valores distribuidos en cajas','Efectivo Existente','Saldos según Arqueo'],[`<tr><td class="c">${fFecha(F.fecha)}</td><td class="r">${m(F.B.base)}</td><td class="r">${m(F.B.docs)}</td><td class="r">${m(F.B.ef)}</td>${sal(F.B)}</tr>`]);
+ if(F.Cd)t+=bloque('C. Arqueo Depósito General',['Fecha de venta','Reporte de sistema','Documentos','Efectivo Existente','Saldos según Arqueo'],[`<tr><td class="c">${esc(F.Cd.fv||'—')}</td><td class="r">${m(F.Cd.base)}</td><td class="r">${m(F.Cd.docs)}</td><td class="r">${m(F.Cd.ef)}</td>${sal(F.Cd)}</tr>`]);
+ if(F.D)t+=bloque('D. Arqueo Cajas Registradoras',['Colaborador','Reporte de sistema','Documentos','Efectivo Existente','Saldos según Arqueo'],F.D.map(d=>`<tr><td>${esc(d.col)}</td><td class="r">${m(d.base)}</td><td class="r">${m(d.docs)}</td><td class="r">${m(d.ef)}</td>${sal(d)}</tr>`));
+ if(F.N)t+=bloque('E. Arqueo NODO',['Colaborador','Fondo asignado','Distribuido en cajas','Efectivo Existente','Saldos según Arqueo'],[`<tr><td>${esc(F.N.col)}</td><td class="r">${m(F.N.base)}</td><td class="r">${m(F.N.docs)}</td><td class="r">${m(F.N.ef)}</td>${sal(F.N)}</tr>`]);
+ if(F.E!=null)t+=`<tr><td class="lab" rowspan="2">${F.N?'F':'E'}. Arqueo Facturas Manuales</td><th colspan="5">Observaciones del arqueo de facturas manuales</th></tr><tr><td colspan="5">${esc(F.E)}</td></tr>`;
+ const obs=F.obs.concat(F.nov);
+ let h=`<div class="memb"><div class="logo">RFE<small>Red Farmacéutica Ejemplo</small></div><div></div><div class="meta">Código: DEMO-AUD-F206<br>Versión: 2.0<br>Fecha de emisión: 15/01/2026<br>Página 1 de 1</div></div>
+ <p class="tit">Resumen de Arqueo General</p><p class="sub">Auditoría Operativa</p>
+ <h2 class="dinf">Datos informativos</h2>
+ <table class="gen"><tr><td class="e">Empresa</td><td>${esc(M.empresa)}</td><td class="e">RUC</td><td>${esc(M.ruc||'—')}</td></tr>
+ <tr><td class="e">Auditor</td><td colspan="3">${esc(titulo(M.auditor)||'—')}</td></tr>
+ <tr><td class="e">Custodio</td><td>${esc(titulo(M.administrador)||'—')}</td><td class="e">Punto de venta</td><td>${esc(M.pdv||'—')}</td></tr>
+ <tr><td class="e">Fecha</td><td colspan="3">${fFecha(M.inicio||hoyISO())}</td></tr></table>
+ <h2>1. Reporte de arqueo de valores</h2>
+ <table class="dt fm">${t}</table>
+ <h2>2. Indicadores</h2>
+ <table class="dt"><thead><tr><th>Rubro</th><th>Objetivo</th><th>Estado</th><th>Billetes</th><th>Monedas</th><th>Documentos</th></tr></thead><tbody>
+ ${F.ind.map(x=>`<tr><td>${x.r}</td><td>Disponibilidad en especie monetaria</td><td class="c">${adv(x.e.k==='f'||x.e.k==='s',x.e.txt)}</td><td class="r">${pctI(x.c.bil,x.c.base)}</td><td class="r">${pctI(x.c.mon,x.c.base)}</td><td class="r">${pctI(x.c.docs,x.c.base)}</td></tr>`).join('')}
+ </tbody></table>
+ <p class="fte">Estado según el cuadre del rubro. La disponibilidad en monedas es determinante en fondos sueltos; en los demás rubros es informativa.</p>
+ <div class="obsbox"><b>Observaciones generales:</b>${obs.length?`<ul>${obs.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:' Sin novedad.'}</div>`;
+ h+=`<h2>3. Certificación</h2><ul>${CERT_F206.map(c=>`<li>${c}</li>`).join('')}</ul>
+ <div class="firmas fm-firmas"><div class="firma"><div class="espf"></div><div class="ln">${esc(titulo(M.administrador)||'________________')}</div>Administrador / Farmacéutico auditado</div><div class="firma"><div class="espf"></div><div class="ln">${esc(titulo(M.auditor)||'________________')}</div>Auditor / Responsable de Arqueo</div></div>`;
+ return h;
+}
+/* ============ Actas por formato: un solo modelo de impresión ============ */
+const EMISION='15/01/2026';
+const LOGO_DEMO='';
+const CERT_GEN=r=>['Que los valores auditados garantizan su buen uso y desempeño en beneficio de la empresa.',
+ 'Que el efectivo y justificantes indicados fueron verificados en mi presencia y devueltos al custodio al finalizar el arqueo existente.',
+ `Que el formato de arqueo del rubro «${r}» debe ser impreso siempre y cuando presente saldos con no conformidades.`,
+ 'Que todo valor que resultare faltante será descontado a través del formato Solicitud de Anticipo/Préstamo.'];
+const CERT_CR=['Que los valores que antecede fueron generados de manera lícita únicamente por ventas de la empresa que precedo mis servicios.',
+ 'Que el efectivo y justificantes indicados fueron verificados en mi presencia y devueltos al custodio al finalizar el arqueo existente.',
+ 'Que el formato de arqueo del rubro caja registradora debe ser impreso siempre y cuando presente saldos con no conformidades.',
+ 'Que todo valor que resultare faltante será descontado a través del formato Solicitud de Anticipo/Préstamo.'];
+const CERT_FMA=['Que las facturas manuales que antecede fueron utilizadas de manera lícita únicamente por ventas de la empresa que precedo mis servicios.',
+ 'Que las facturas manuales garantizan su buen uso y desempeño en beneficio de la empresa.'];
+function aMemb(cod,tit,em){return `<div class="memb"><div class="logo">RFE<small>Red Farmacéutica Ejemplo</small></div><div></div><div class="meta">Código: DEMO-AUD-${cod}<br>Versión: 2.0<br>Fecha de emisión: ${em||EMISION}<br>Página 1 de 1</div></div><p class="tit">${tit}</p><p class="sub">Auditoría Operativa</p>`}
+function aGen(pares){let h='<h2 class="dinf">Datos informativos</h2><table class="gen">';for(let i=0;i<pares.length;i+=2){const a=pares[i],b=pares[i+1];h+=`<tr><td class="e">${a[0]}</td><td ${b?'':'colspan="3"'}>${a[1]}</td>${b?`<td class="e">${b[0]}</td><td>${b[1]}</td>`:''}</tr>`}return h+'</table>'}
+function aBase(k,extra){const M=S.meta;return [['Empresa',esc(M.empresa)],['RUC',esc(M.ruc||'—')],['Punto de venta',esc(M.pdv||'—')],...extra,['Fecha',fFecha(M.inicio||hoyISO())],['Auditor / Responsable del arqueo',esc(titulo(M.auditor)||'—')]]}
+function aConteo(o,c,tit){
+ const f=i=>{const b=BIL[i],mo=MON[i],ub=val((o.bil||{})[dk(b)]),um=val((o.mon||{})[dk(mo)]);return `<tr><td class="r">$${nf.format(b)}</td><td class="c">${ub||''}</td><td class="r">${m(b*ub)}</td><td class="r">$${nf.format(mo)}</td><td class="c">${um||''}</td><td class="r">${m(mo*um)}</td></tr>`};
+ return `<table class="dt cnt"><colgroup><col style="width:17%"><col style="width:16%"><col style="width:17%"><col style="width:17%"><col style="width:16%"><col style="width:17%"></colgroup><thead><tr><th colspan="3">Billetes</th><th colspan="3">Monedas</th></tr><tr><th>Denominación</th><th>Unidades</th><th>Total</th><th>Denominación</th><th>Unidades</th><th>Total</th></tr></thead><tbody>${BIL.map((_,i)=>f(i)).join('')}</tbody>
+ <tfoot><tr><td>Total billetes</td><td class="c">${c.nb}</td><td class="r">${m(c.bil)}</td><td>Total monedas</td><td class="c">${c.nm}</td><td class="r">${m(c.mon)}</td></tr></tfoot></table><p class="tot">${tit}: <b>${m(c.ef)}</b></p>`}
+function aSaldo(filas,s,t){const e=estado(s,t);const adv=x=>`<span class="adv">${x}</span>`;
+ return `<table class="dt"><thead><tr>${filas.map(f=>`<th>${f[0]}</th>`).join('')}<th>Saldo según arqueo</th><th>Resultado</th></tr></thead>
+ <tbody><tr>${filas.map(f=>`<td class="r">${m(f[1])}</td>`).join('')}<td class="r"><b>${t?(e.k==='ok'?ms(s):adv(ms(s))):'—'}</b></td><td class="c">${t?(e.k==='ok'?'Cuadrado':adv(e.txt)):'Sin contar'}</td></tr></tbody></table>`}
+function aInd(nombre,formula,cols){return `<p class="indn"><b>${nombre}</b> = ${formula}</p><table class="dt indt"><thead><tr>${cols.map(c=>`<th colspan="3">${c[0]}</th>`).join('')}</tr><tr>${cols.map(()=>'<th>Numerador</th><th>Denominador</th><th>Resultado</th>').join('')}</tr></thead>
+ <tbody><tr>${cols.map(c=>`<td class="r">${m(c[1])}</td><td class="r">${m(c[2])}</td><td class="r"><b>${c[2]?pc(c[1]/c[2]):'—'}</b></td>`).join('')}</tr></tbody></table>`}
+function aObs(txt,et='Observaciones'){return `<div class="obsbox"><b>${et}:</b> ${txt&&txt.trim()?esc(txt).replace(/\n/g,'<br>'):'Sin novedad.'}</div>`}
+function aCert(n,items){return `<h2>${n}. Certificación</h2><ul>${items.map(c=>`<li>${c}</li>`).join('')}</ul>`}
+function aFirmas(){const M=S.meta;return `<div class="firmas fm-firmas"><div class="firma"><div class="espf"></div><div class="ln">${esc(titulo(M.administrador)||'________________')}</div>Administrador / Farmacéutico auditado</div><div class="firma"><div class="espf"></div><div class="ln">${esc(titulo(M.auditor)||'________________')}</div>Auditor / Responsable del Arqueo</div></div>`}
+const fCust=k=>esc(titulo(custodio(k))||'—');
+
+function actaF201(C){const c=C.cc;
+ const docs=S.cc.docs.length?S.cc.docs.map((d,i)=>`<tr><td class="c">${d.fecha?fFecha(d.fecha):'—'}</td><td>${esc(d.tipo||'—')}</td><td>${esc(d.num||'—')}</td><td>${esc(d.prov||'—')}</td><td class="r">${m(val(d.valor))}</td><td>${esc(d.nret||'')}</td><td class="r">${m(val(d.ret))}</td><td class="r">${m(c.docsRows[i])}</td></tr>`).join(''):'<tr><td colspan="8" class="c">Sin documentación.</td></tr>';
+ return aMemb('F201','Arqueo de valores al fondo de Caja Chica')+aGen(aBase('cc',[['Fondo caja chica',m(c.base)],['Custodio',fCust('cc')]]))
+ +`<h2>1. Arqueo del efectivo existente</h2>${aConteo(S.cc,c,'Total del arqueo del efectivo existente')}
+ <h2>2. Arqueo de la documentación existente de caja chica</h2><table class="dt"><thead><tr><th>Fecha</th><th>Tipo de comprobante</th><th>N.º comprobante</th><th>Proveedor / Autorizado</th><th>Valor factura</th><th>N.º comp. retención</th><th>Monto retenido</th><th>Neto</th></tr></thead><tbody>${docs}</tbody>
+ <tfoot><tr><td colspan="4">Total documentación</td><td class="r">${m(S.cc.docs.reduce((a,d)=>a+val(d.valor),0))}</td><td></td><td class="r">${m(S.cc.docs.reduce((a,d)=>a+val(d.ret),0))}</td><td class="r">${m(c.docs)}</td></tr></tfoot></table>
+ <h2>3. Saldos según arqueo de caja chica</h2>${aSaldo([['Valor contable caja chica',c.base],['Total efectivo',c.ef],['Total documentación de caja chica',c.docs]],c.saldo,c.t)}
+ <h2>4. Indicadores</h2>${aInd('% Disponibilidad en especie monetaria caja chica','(Valor billetes, monedas o documentos / fondo de caja chica) × 100',[['Billetes',c.bil,c.base],['Monedas',c.mon,c.base],['Documentación',c.docs,c.base]])}
+ ${aObs(S.cc.obs)}${aCert(5,CERT_GEN('Caja Chica'))}${aFirmas()}`}
+function actaFondo(k,C){const c=C[k],o=S[k],nodo=k==='nd';
+ return aMemb(nodo?'F207':'F202',nodo?'Arqueo de valores de Fondos Sueltos (NODO)':'Arqueo de valores de Fondos Sueltos')+aGen(aBase(k,[['Fondo sueltos',m(c.base)],['Custodio',fCust(k)]]))
+ +`<h2>1. Arqueo del efectivo existente</h2>${aConteo(o,c,'Total efectivo del custodio')}
+ ${o.cajas.length?`<p class="cap"><b>Valores distribuidos en cajas</b></p><table class="dt"><thead><tr><th>Caja</th><th>Valor</th></tr></thead><tbody>${o.cajas.map(x=>`<tr><td>${esc(x.n||'—')}</td><td class="r">${m(val(x.v))}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total distribuido en cajas</td><td class="r">${m(c.dist)}</td></tr></tfoot></table>`:''}
+ <h2>2. Saldos según arqueo de fondos sueltos</h2>${aSaldo([['Valor contable de fondos sueltos',c.base],['Total efectivo del custodio',c.ef],['Total distribuido en cajas',c.dist]],c.saldo,c.t)}
+ <h2>3. Indicadores</h2>${aInd('% Disponibilidad en especie monetaria fondos sueltos','(Valor billetes o monedas / fondo de sueltos) × 100',[['Billetes',c.bil,c.base],['Monedas',c.mon,c.base]])}
+ ${aObs(o.obs)}${aCert(4,CERT_GEN('Fondos Sueltos'))}${aFirmas()}`}
+function actaF203(C){const c=C.dg,o=S.dg;
+ const mov=(rows,num,hora)=>!rows.length?'<p>Sin registros.</p>':`<table class="dt"><thead><tr><th>Fecha</th><th>Entidad bancaria</th><th>${num}</th><th>${hora}</th><th>Valor</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td class="c">${r.fecha?fFecha(r.fecha):'—'}</td><td>${esc(r.banco||'—')}</td><td>${esc(r.num||'—')}</td><td class="c">${esc(r.hora||'—')}</td><td class="r">${m(val(r.valor))}</td></tr>`).join(''):'<tr><td colspan="5" class="c">Sin registros.</td></tr>'}</tbody><tfoot><tr><td colspan="4">Total</td><td class="r">${m(rows.reduce((a,r)=>a+val(r.valor),0))}</td></tr></tfoot></table>`;
+ return aMemb('F203','Arqueo de valores de Depósito General')+aGen(aBase('dg',[['Monto que debe haber en depósito',m(c.base)],['Fecha(s) de venta',esc(o.fechaVenta||'—')],['Custodio',fCust('dg')]]))
+ +`<h2>1. Arqueo del efectivo en caja fuerte</h2>${aConteo(o,c,'Total efectivo en caja fuerte')}
+ <h2>2. Arqueo de transferencias</h2>${mov(o.transf,'N.º transferencia','Hora transferencia')}
+ <h2>3. Depósitos y avances</h2>${mov(o.dep,'N.º papeleta de depósito','Hora de depósito')}
+ <h2>4. Saldos según arqueo</h2>${aSaldo([['Efectivo según consolidado',c.consol],['(+) Sobrantes de cierres',c.sob],['(−) Faltantes de cierres',c.falt],['Total efectivo',c.ef],['Total transferencias',c.tr],['Total depósitos',c.dep]],c.saldo,c.t)}
+ <h2>5. Indicadores</h2>${aInd('% Disponibilidad en especie monetaria','(Valor billetes, monedas o documentos / monto que debe haber) × 100',[['Billetes',c.bil,c.base],['Monedas',c.mon,c.base],['Documentación',c.docs,c.base]])}
+ ${aObs(o.obs)}${aCert(6,CERT_GEN('Depósito General'))}${aFirmas()}`}
+function actaF204(i,C){const cj=S.cr[i],c=C.cr[i],cer=cj.tipo==='cerrada';let n=cer?2:3;
+ const filas=DOCS_CR.map(([k,t])=>{const d=cj.docs[k]||{};return `<tr><td>${t}</td><td>${esc(d.o||'')}</td><td class="c">${val(d.c)||''}</td><td class="r">${m(val(d.v))}</td></tr>`}).concat((cj.otros||[]).map(x=>`<tr><td>${esc(x.n||'Otra forma de pago')}</td><td>${esc(x.o||'')}</td><td class="c">${val(x.c)||''}</td><td class="r">${m(val(x.v))}</td></tr>`)).join('');
+ return aMemb('F204','Arqueo de valores de Cajas Registradoras')+aGen(aBase('cr.'+i,[[cer?'Fondo de apertura':'Venta en sistema + fondo de apertura',cer?m(c.base):`${m(c.venta)} + ${m(c.apertura)} = ${m(c.base)}`],['Estación',esc(cj.estacion||'—')],['Custodio (cajero)',esc(titulo(cj.custodio)||'—')]]))
+ +`<h2>1. Arqueo del efectivo en caja registradora</h2>${aConteo(cj,c,'Total de efectivo existente')}
+ ${cer?'':`<h2>2. Desglose de formas de pago distintas del efectivo</h2><table class="dt"><thead><tr><th>Forma de pago</th><th>Observaciones</th><th>Cantidad</th><th>Valor</th></tr></thead><tbody>${filas}</tbody><tfoot><tr><td colspan="3">Total formas de pago</td><td class="r">${m(c.docs)}</td></tr></tfoot></table>`}
+ <h2>${n++}. Saldos según arqueo de valores</h2>${aSaldo(cer?[['Fondo de apertura',c.base],['Total de efectivo existente',c.ef]]:[['Venta en sistema',c.venta],['Fondo de apertura',c.apertura],['Total de efectivo existente',c.ef],['Total formas de pago',c.docs]],c.saldo,c.t)}
+ <h2>${n++}. Indicadores</h2>${aInd('% Disponibilidad en especie monetaria',cer?'(Valor billetes o monedas / fondo de apertura) × 100':'(Valor billetes, monedas o formas de pago / venta + fondo de apertura) × 100',cer?[['Billetes',c.bil,c.base],['Monedas',c.mon,c.base]]:[['Billetes',c.bil,c.base],['Monedas',c.mon,c.base],['Formas de pago',c.docs,c.base]])}
+ ${aObs(cj.obs)}${aCert(n,CERT_CR)}${aFirmas()}`}
+function actaF205(C){const M=S.meta;
+ return aMemb('F205','Arqueo de Facturas Manuales')+aGen([['Empresa',esc(M.empresa)],['RUC',esc(M.ruc||'—')],['Sucursal',esc(M.pdv||'—')],['N.º cajas registradoras',esc(S.fm.ncajas||'—')],['Custodio',fCust('fm')],['Auditor / Responsable del arqueo',esc(titulo(M.auditor)||'—')],['Fecha',fFecha(M.inicio||hoyISO())]])
+ +`<h2>1. Arqueo de facturas manuales</h2><table class="dt"><thead><tr><th>N.º autorización</th><th>Fecha de caducidad</th><th>Días</th><th>Estado</th><th>Secuencia física</th><th>Secuencial en sistema</th><th>Activo en POS</th><th>Estación</th><th>Observaciones</th></tr></thead><tbody>
+ ${S.fm.rows.length?S.fm.rows.map((r,i)=>{const e=C.fm[i];return `<tr><td>${esc(r.aut||'—')}</td><td class="c">${fFecha(r.cad)}</td><td class="r">${e.dias??'—'}</td><td class="c">${e.est==='Vigente'||e.est==='—'?e.est:`<span class="adv">${e.est}</span>`}</td><td>${esc(r.sec||'—')}</td><td>${r.secSis?(String(r.sec||'').replace(/\D/g,'')!==String(r.secSis).replace(/\D/g,'')?`<span class="adv">${esc(r.secSis)}</span>`:esc(r.secSis)):'—'}</td><td class="c">${r.activo==='si'?'Sí':r.activo==='no'?'<span class="adv">No</span>':'—'}</td><td>${esc(r.est||'—')}</td><td>${esc(r.obs||'')}</td></tr>`}).join(''):'<tr><td colspan="9" class="c">Sin blocks registrados.</td></tr>'}</tbody></table>
+ <p class="fte">Estado: Vigente, 91 días o más · Por vencer, 31 a 90 · Vencido, 30 o menos.</p>
+ ${aObs(S.fm.obs,'Observaciones generales')}${aCert(2,CERT_FMA)}${aFirmas()}`}
+
+/* Lista de actas: los formatos de cada rubro se imprimen solo con no conformidades; el F206 siempre */
+function actasLista(C){
+ const L=[],dif=(s,t)=>t&&Math.abs(s)>=0.005,mot=(s,t)=>!t?'Rubro sin contar':dif(s,t)?(s<0?'Faltante ':'Sobrante ')+m(Math.abs(s)):'Cuadrado: no requiere impresión';
+ L.push({id:'INI',cod:'DEMO-AUD-F208',t:'Acta de inicio de auditoría',resp:S.meta.administrador,req:false,mot:'Se imprime al llegar, antes de contar',html:()=>actaInicio(C)});
+ if(S.rub.cc)L.push({id:'F201',cod:'DEMO-AUD-F201',t:'Caja chica',resp:custodio('cc'),req:dif(C.cc.saldo,C.cc.t),mot:mot(C.cc.saldo,C.cc.t),html:()=>actaF201(C)});
+ if(S.rub.fs)L.push({id:'F202',cod:'DEMO-AUD-F202',t:'Fondo suelto',resp:custodio('fs'),req:dif(C.fs.saldo,C.fs.t),mot:mot(C.fs.saldo,C.fs.t),html:()=>actaFondo('fs',C)});
+ if(S.rub.nd)L.push({id:'F207',cod:'DEMO-AUD-F207',t:'Fondo suelto NODO',resp:custodio('nd'),req:dif(C.nd.saldo,C.nd.t),mot:mot(C.nd.saldo,C.nd.t),html:()=>actaFondo('nd',C)});
+ if(S.rub.dg)L.push({id:'F203',cod:'DEMO-AUD-F203',t:'Depósito general',resp:custodio('dg'),req:dif(C.dg.saldo,C.dg.t),mot:mot(C.dg.saldo,C.dg.t),html:()=>actaF203(C)});
+ if(S.rub.cr)S.cr.forEach((cj,i)=>L.push({id:'F204-'+i,cod:'DEMO-AUD-F204',t:'Caja registradora '+(cj.estacion||'#'+(i+1)),resp:cj.custodio,req:dif(C.cr[i].saldo,C.cr[i].t),mot:mot(C.cr[i].saldo,C.cr[i].t),html:()=>actaF204(i,C)}));
+ if(S.rub.fm){const v=C.fm.filter(f=>f.est==='Vencido'||f.est==='Por vencer').length;L.push({id:'F205',cod:'DEMO-AUD-F205',t:'Facturas manuales',resp:custodio('fm'),req:v>0,mot:v?v+' block(s) por renovar':'Sin novedad: no requiere impresión',html:()=>actaF205(C)})}
+ if(histFilas().length)L.push({id:'ANX',cod:'Anexo F206',t:'Reporte de excedentes y faltantes',resp:S.meta.administrador,req:true,mot:'Se imprime cuando tiene datos',html:()=>actaAnexo(C)});
+ L.push({id:'F206',cod:'DEMO-AUD-F206',t:'Resumen de arqueo general',resp:S.meta.administrador,req:true,mot:'Siempre se imprime',html:()=>resumenHTML(C)});
+ L.forEach(a=>{a.sel=S.imp[a.id]!=null?S.imp[a.id]:a.req});
+ return L;
+}
+function actaAnexo(C){const M=S.meta;
+ return aMemb('F206','Reporte de excedentes y faltantes').replace('Código: DEMO-AUD-F206','Anexo del DEMO-AUD-F206')
+ +aGen([['Empresa',esc(M.empresa)],['RUC',esc(M.ruc||'—')],['Punto de venta',esc(M.pdv||'—')],['Período',esc((S.hist.periodo||'—')+' · corte '+(S.hist.corte||'Mensual (mes en curso)').toLowerCase())],['Fecha',fFecha(M.inicio||hoyISO())],['Auditor / Responsable del arqueo',esc(titulo(M.auditor)||'—')]])
+ +`<h2>1. Diferencias en cierres de caja por usuario</h2>${tablaHist()}<p class="fte">Fuente: reporte de cierres de caja del sistema. El acumulado suma faltantes y sobrantes sin compensarlos.</p>${aFirmas()}`}
+/* DEMO-AUD-F208 V2 Acta de Inicio de Auditoría: texto del formato oficial; se completan PDV, personas, fecha y hora */
+const PUNTOS_F208=['El personal auditado no deberá utilizar el teléfono celular en horas de trabajo durante la Auditoría, el celular será custodiado hasta finalizar la misma. En el caso que se necesite hacer uso será con la autorización y conocimiento del Auditor y en presencia del mismo, luego del uso tendrá que ser devuelto en custodia hasta que termine la Auditoría.',
+ 'El auditor Interno tendrá acceso a todas las funciones, registros, bienes asignados al personal.',
+ 'El auditor Interno deberá obtener la asistencia necesaria del personal en las áreas de la compañía donde realizan las auditorías.',
+ 'En el caso de personal de Farmacia no podrá alterar los turnos establecidos sin autorización de su superior, de tener la autorización deberá tener un correo con la aprobación.',
+ 'Ningún personal de farmacia deberá ingresar o permanecer en el lugar de trabajo después de las horas de labor durante los días de feriados y descansos, salvo el caso en que se exijan las necesidades del servicio y el empleado esté autorizado para ello, siempre con conocimiento de Auditoría.',
+ 'El Administrador/ responsable deberá velar por los intereses de la Empresa, así como la conservación de bienes, mercaderías, máquinas, instrumentos de trabajo que integran su patrimonio.',
+ 'El personal de farmacia debe mantener al día el trabajo asignado, debiendo comunicar oportunamente al superior toda circunstancia que impida cumplir con tal propósito.',
+ 'El personal de farmacia no podrá recibir visitas de amigos, familiares u otros en el lugar y horas de trabajo, salvo el caso de emergencia y previa autorización con conocimiento del Auditor.',
+ 'El personal de farmacia no deberá hacer escándalos dentro de la farmacia o cualquier acto que esté en contra del código de ética durante la Auditoría y posterior a esta.'];
+function fechaLarga(iso){const d=new Date(iso&&iso.length===10?iso+'T12:00:00':iso);return d.toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'})}
+function actaInicio(C){const M=S.meta,linea='____________________________',adm=esc(titulo(M.administrador))||linea,aud=esc(titulo(M.auditor))||linea,pdv=esc(M.pdv)||'______';
+ return aMemb('F208','Acta de inicio de auditoría','20/01/2026')
+ +`<div class="fm020"><p>En las instalaciones de Red Farmacéutica Ejemplo S.A. al ${fechaLarga(M.inicio||hoyISO())}, se establecen los siguientes puntos con ${adm}, administrador/encargado del punto de venta ${pdv}, y yo ${aud}, responsable de Auditoría, con la finalidad de iniciar la Auditoría Parcial, con el fin de dar cumplimiento al Reglamento Interno de Trabajo de la empresa y al Estatuto de Auditoría Interna vigente.</p>
+ <p>Durante la visita de auditoría se tendrá en consideración los siguientes puntos en compromiso:</p>
+ <ol>${PUNTOS_F208.map(t=>`<li>${t}</li>`).join('')}</ol>
+ <p>De hacer caso omiso a algunas de las responsabilidades antes mencionadas, el personal de Auditoría dará por anulada la visita y se informará inmediatamente a sus jefes superiores la omisión, se procederá a realizar el informe correspondiente con salvedades.</p>
+ <p style="margin-top:8px"><b>FIRMAN LAS PARTES:</b></p><p>En señal de conformidad, las partes suscriben el presente documento:</p></div>
+ <div class="firmas fm-firmas"><div class="firma"><div class="espf"></div><div class="ln">ADMINISTRADOR / ENCARGADO DEL PDV ${pdv}</div><div class="dl">Nombre y apellido: ${adm}</div><div class="dl">Nro. de cédula: ________________</div></div>
+ <div class="firma"><div class="espf"></div><div class="ln">AUDITORÍA INTERNA</div><div class="dl">Nombre y apellido: ${aud}</div><div class="dl">Nro. de cédula: ________________</div></div></div>`}
+const actasSel=C=>actasLista(C).filter(a=>a.sel);
+function vACTA(C){
+ const falta=[];if(!S.meta.pdv)falta.push('el PDV');if(!S.meta.auditor)falta.push('el auditor');if(!S.meta.administrador)falta.push('el administrador');if(!S.meta.inicio)falta.push('la hora de inicio');
+ const L=actasLista(C),sel=L.filter(a=>a.sel);
+ const sinContar=C.lineas.filter(l=>!l.tc).map(l=>l.t);
+ return `<div class="sec">${cabecera(paso('acta'),'Cada formato es un acta con el mismo modelo de impresión. Por norma, el formato de un rubro se imprime solo si presenta saldos con no conformidades; el F206 siempre.',cerrado()?`<span class="badge b-ok">${ic('lock')}Finalizado ${fFecha(S.meta.cierre)} ${fHora(S.meta.cierre)}</span>`:'')}
+ ${falta.length?`<div class="alerta av">${ic('al')}<div>Falta registrar ${falta.join(', ')}. El arqueo no se puede finalizar hasta completarlos.</div></div>`:''}
+ ${sinContar.length?`<div class="alerta av">${ic('al')}<div><b>Rubros sin saldo:</b> ${esc(sinContar.join(', '))}. Revisa si falta el conteo o el valor base, o desactívalos en Datos del arqueo si no aplican.</div></div>`:''}
+ <h3>Actas a imprimir</h3>
+ <div class="tabla-w"><table class="ed"><thead><tr><th style="width:44px">Imprimir</th><th>Código</th><th>Acta</th><th>Responsable</th><th>Motivo</th></tr></thead><tbody>
+ ${L.map(a=>`<tr><td style="text-align:center"><input type="checkbox" data-imp="${a.id}" ${a.sel?'checked':''} aria-label="Imprimir ${esc(a.t)}" style="width:20px;height:20px;accent-color:var(--brand)"></td><td style="white-space:nowrap">${a.cod}</td><td>${esc(a.t)}</td><td>${esc(titulo(a.resp)||'—')}</td><td><span class="badge ${a.id==='F206'||a.id==='INI'?'b-neu':a.req?'b-mal':'b-ok'}">${ic(a.id==='INI'?'reloj':a.req&&a.id!=='F206'?'al':'ok')}${esc(a.mot)}</span></td></tr>`).join('')}
+ </tbody></table></div>
+ <p style="font-size:13px;color:var(--ink-3);margin:6px 0 0">Se marcan solas según la norma. Puedes agregar o quitar cualquiera.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+  ${cerrado()?`<button class="btn" data-act="reabrir">${ic('lock')}Reabrir arqueo</button>`:`<button class="btn pri" data-act="cerrar" ${falta.length?'disabled':''}>${ic('lock')}Finalizar arqueo</button>`}
+  <button class="btn" data-act="imprimir" ${sel.length&&cerrado()?'':'disabled'}>${ic('imp')}Imprimir ${sel.length} acta(s)</button>
+  <button class="btn" data-act="descActa" data-dl hidden ${sel.length&&cerrado()?'':'disabled'}>${ic('desc')}Descargar actas (.html)</button>
+  <button class="btn fant" data-act="json">${ic('enlace')}Ver datos para integración</button></div>
+ ${cerrado()?`<div class="papel-w">${sel.map(a=>`<article class="acta formato" style="margin-bottom:20px">${a.html()}</article>`).join('')||'<p class="vacio">Ninguna acta seleccionada.</p>'}</div>`:`<div class="alerta inf">${ic('lock')}<div><b>Las actas se generan al finalizar el arqueo.</b> Revisa los valores y pulsa «Finalizar arqueo»; desde ese momento quedan fijos y podrás ver, imprimir y descargar las actas. El acta de inicio (F208) se imprime antes, con el botón de la barra superior.</div></div>`}</div>${navPie()}`;
+}
+
+/* ============ Pintado ============ */
+let C;
+const VISTAS={datos:vDatos,cc:vCC,fs:vFS,nd:vND,dg:vDG,cr:vCR,fm:vFM,res:vRES,acta:vACTA};
+function pintarCabecera(){
+ const M=S.meta;
+ $('#hero-datos').innerHTML=`<div>PDV<strong>${esc(M.pdv||'—')}</strong></div><div>Administrador<strong>${esc(titulo(M.administrador)||'—')}</strong></div><div>Auditor<strong>${esc(titulo(M.auditor)||'—')}</strong></div>`;
+ $('#reloj').outerHTML=M.cierre?`<span id="reloj" class="reloj cerrado">${ic('lock')}Finalizado · inicio <strong>${fHora(M.inicio)}</strong> · cierre <strong>${fHora(M.cierre)}</strong></span>`:
+  M.inicio?`<span id="reloj" class="reloj">${ic('reloj')}Iniciado el <strong>${fFecha(M.inicio)}</strong> a las <strong>${fHora(M.inicio)}</strong></span>`:
+  `<button id="reloj" class="btn pri" data-act="iniciar">${ic('reloj')}Iniciar arqueo</button>`;
+ const iu=norm(M.auditor).split(' ');$('#avatar').textContent=M.auditor?(iu[2]||iu[0]||'')[0]+(iu[0]||'')[0]:'—';
+ $('#usuario').textContent=M.auditor?titulo(M.auditor.split(' ').slice(2).concat(M.auditor.split(' ').slice(0,1)).join(' ')):'Sin auditor';
+}
+function pintar(enfocar){
+ if(S.paso>=PASOS.length)S.paso=PASOS.length-1;
+ C=calc();
+ $('#main').innerHTML=VISTAS[PASOS[S.paso].id](C);
+ pintarPasos(C);pintarCuadre(C);pintarCabecera();
+ if(dlOK)document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=false);
+ if(enfocar){window.scrollTo({top:0,behavior:'instant'});}
+ const act=document.querySelector('.paso.act');if(act&&window.innerWidth<=900)act.scrollIntoView({inline:'center',block:'nearest'});
+}
+/* Actualiza solo lo calculado, sin redibujar los campos (no se pierde el foco) */
+function refrescar(){
+ C=calc();
+ document.querySelectorAll('[data-out]').forEach(el=>{const k=el.dataset.out;let v;
+  if(k.startsWith('den:')){const ps=k.slice(4).split('.');const key=ps.pop();const d=+key.replace('_','.');v=m(d*val(getP(ps.concat(key).join('.'))))}
+  else if(k.startsWith('ccdoc:'))v=m(C.cc.docsRows[+k.slice(6)]);
+  else{const o=k.split('.').reduce((a,x)=>a==null?a:a[x],C);v=m(o)}
+  el.textContent=v});
+ document.querySelectorAll('[data-out-html]').forEach(el=>{const k=el.dataset.outHtml;
+  if(k==='dgmax'){el.innerHTML=C.dg.ef>limiteDep()?`<div class="alerta mal">${ic('al')}<div>El efectivo en depósito (${m(C.dg.ef)}) supera el máximo de ${m(limiteDep())}. Verifica si aplica la excepción de después de las 18:00 o del sábado.</div></div>`:'';return}
+  const [t,r]=k.split(':');
+  if(r.startsWith('cr.')){const i=+r.split('.')[1],c=C.cr[i],cj=S.cr[i];el.innerHTML=saldoHTML(c,cj.tipo==='cerrada'?'Fondo de apertura':'Venta + fondo de apertura','Formas de pago',estado(c.saldo,c.t));return}
+  el.innerHTML=t==='saldo'?saldoHTML(C[r],...ETQ[r],estado(C[r].saldo,C[r].t)):indHTML(C[r])});
+ document.querySelectorAll('[data-hora]').forEach(el=>el.innerHTML=horaHTML(el.dataset.hora));
+ pintarPasos(C);pintarCuadre(C);pintarCabecera();
+ if(dlOK)document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=false);
+}
+
+/* ============ Avisos y diálogos ============ */
+function aviso(txt,tipo='ok'){const t=document.createElement('div');t.className='toast '+tipo;t.setAttribute('role','status');t.innerHTML=ic(tipo==='err'?'al':'ok')+`<span>${esc(txt)}</span>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3800)}
+function dialogo({titulo:tt,mensaje,confirmar='Aceptar',cancelar='Cancelar',peligro=false,pre=null,ocultarCancelar=false},alConfirmar){
+ const bg=document.createElement('div');bg.className='modal-bg';
+ bg.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><h4 id="dlg-t">${esc(tt)}</h4><p>${esc(mensaje)}</p>${pre!=null?`<pre>${esc(pre)}</pre>`:''}<div class="pie">${ocultarCancelar?'':`<button class="btn" data-x>${esc(cancelar)}</button>`}<button class="btn ${peligro?'peligro':'pri'}" data-ok>${esc(confirmar)}</button></div></div>`;
+ const cerrar=()=>bg.remove();
+ bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('[data-x]'))cerrar();if(e.target.closest('[data-ok]')){cerrar();alConfirmar&&alConfirmar()}});
+ bg.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
+ document.body.appendChild(bg);bg.querySelector('[data-ok]').focus();
+}
+
+/* ============ Exportación ============ */
+function payload(){
+ return {formato:'arqueo-valores/v1',asignacion_id:S.meta.asignacion||null,
+  datos:{empresa:S.meta.empresa,ruc:S.meta.ruc,pdv:S.meta.pdv,nivel:pdvInfo(S.meta.pdv)?.nivel??null,administrador:S.meta.administrador,auditor:S.meta.auditor,lider:S.meta.lider,tipo:S.meta.tipo,inicio:S.meta.inicio,cierre:S.meta.cierre},
+  rubros:S.rub,caja_chica:S.cc,fondo_suelto:S.fs,fondo_suelto_nodo:S.nd,deposito_general:S.dg,cajas_registradoras:S.cr,facturas_manuales:S.fm,
+  resultado:{saldos:C.lineas.map(l=>({rubro:l.t,responsable:l.resp,base:l.base,documentos:l.docs,efectivo:l.ef,saldo:l.saldo,contado:l.tc})),faltantes:C.falt,sobrantes:C.sobr,cumplimiento_checklist:C.ck.p,novedades:C.alertas,valores_a_descontar:faltantesPorPersona(C)},
+  observaciones_generales:S.res.obs,novedades_adicionales:S.res.nov,excedentes_faltantes:Object.assign({},S.hist,{acumulado_sin_compensar:histFilas().reduce((a,r)=>a+val(r[1])+val(r[2]),0)}),actas_a_imprimir:actasSel(C).map(a=>a.id),horas_por_rubro:S.horas,bitacora:S.bitacora};
+}
+function actaDocumento(){
+ C=calc();if(!cerrado())return '';
+ return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Actas de arqueo ${esc(S.meta.pdv)}</title><style>body{margin:0;background:#fff}@page{size:A4;margin:10mm 11mm}.acta{font-family:Arial,Helvetica,sans-serif;font-size:10pt;line-height:1.35;color:#000;max-width:820px;margin:0 auto 30px;padding:30px}.acta+.acta{break-before:page;page-break-before:always}@media print{.acta{padding:0 2px;margin:0}}${$('#acta-css').textContent}</style></head><body>${actasSel(C).map(x=>`<article class="acta formato">${x.html()}</article>`).join('')}</body></html>`;
+}
+let dl=null,dlOK=false;
+(async()=>{try{if(window.claude&&window.claude.use){dl=await window.claude.use('downloads');if(dl){dlOK=true;document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=false)}}}catch(e){}})();
+async function guardarArchivo(nombre,datos){
+ if(!dl){aviso('La descarga no está disponible en esta vista.','err');return}
+ try{await dl.save({filename:nombre,data:datos});aviso('Archivo listo: '+nombre)}catch(e){if(e&&e.code==='declined')return;aviso('No se pudo descargar el archivo ('+(e&&e.code||'error')+').','err')}
+}
+
+/* ============ Ejemplos ficticios para la demo ============ */
+function ejemplo(cual){
+ const s=nuevo();
+ if(cual==='E2'){const D='2026-11-19T';
+  Object.assign(s.meta,{asignacion:'DEMO-0118',pdv:'AL290',administrador:'Mendizábal Iturbe Mateo Tomás',auditor:AUDITORES[3],inicio:D+'21:40:00'});
+  s.rub={cc:false,fs:false,nd:false,dg:false,cr:true,fm:false,ck:false};
+  s.horas={'cr.0':D+'21:40:00'};
+  s.cr=[Object.assign(cajaNueva('activa'),{estacion:'AL290-A',custodio:'Iturbe Zubiri Celeste Gloria',venta:612.4,apertura:50,
+   bil:{20:3,10:4,5:6},mon:{1:9,0.5:4,0.25:12,0.1:30,0.05:10,0.01:7},
+   docs:{tdeb:{c:3,v:48.15},tcred:{c:1,v:21.9},nc:{c:1,v:6.4},deuna:{c:6,v:88.6},avances:{c:4,v:320}},
+   obs:'Cierre de caja de la noche. Diferencia mínima por redondeo de vueltos.'})];
+  s.bitacora=[{acc:'Ejemplo ficticio E2 (solo caja registradora)',en:new Date().toISOString()}];
+  return s}
+ if(cual==='E3'){const A='Calatrava Berasategui Gonzalo Quique',D='2026-10-28T';
+  Object.assign(s.meta,{asignacion:'DEMO-0093',pdv:'AL100',administrador:A,auditor:AUDITORES[5],inicio:D+'09:10:00'});
+  s.horas={dg:D+'09:10:00',fs:D+'10:00:00',nd:D+'10:40:00','cr.0':D+'11:20:00'};
+  s.rub={cc:false,fs:true,nd:true,dg:true,cr:true,fm:false,ck:false};
+  Object.assign(s.fs,{fondo:500,custodio:A,bil:{20:4,10:3},mon:{1:120,0.5:80,0.25:160,0.1:200,0.05:150},cajas:[{n:'Cajas de apertura',v:150}],obs:'Sueltos completos y separados por denominación.'});
+  Object.assign(s.nd,{fondo:1400,custodio:A,mon:{1:700,0.5:500,0.25:900,0.1:300,0.05:250},cajas:[],obs:'Faltante de $0,50 en el fondo del nodo.'});
+  Object.assign(s.dg,{sistema:1688.4,fechaVenta:'27/10/2026',custodio:A,bil:{20:60,10:20,5:12},mon:{1:180,0.5:40,0.25:60,0.1:40,0.05:8},obs:'Efectivo sobre el máximo permitido antes del retiro del blindado.'});
+  s.cr=[Object.assign(cajaNueva('activa'),{estacion:'AL100-2',custodio:'Urquiza Lekuona Bruno Nadia',venta:288.7,apertura:50,bil:{20:6,10:5,5:4},mon:{1:30,0.5:10,0.25:12,0.1:20,0.05:6},docs:{tdeb:{c:2,v:44.2},avances:{c:1,v:80}},obs:'Sin novedad.'})];
+  s.bitacora=[{acc:'Ejemplo ficticio E3 (con fondo NODO)',en:new Date().toISOString()}];
+  return s}
+ const A='Calatrava Elizondo Paulina Emilio',D='2026-11-12T';
+ Object.assign(s.meta,{asignacion:'DEMO-0101',pdv:'AL024',administrador:A,auditor:AUDITORES[1],inicio:D+'08:50:00'});
+ s.horas={fs:D+'08:55:00',dg:D+'09:40:00',fm:D+'10:20:00',cc:D+'11:05:00','cr.0':D+'11:30:00','cr.1':D+'11:50:00'};
+ Object.assign(s.cc,{fondo:80,custodio:A,bil:{20:2,10:1},mon:{1:3,0.5:1},docs:[
+  {fecha:'2026-11-05',tipo:'Factura',num:'001-002-000004512',prov:'PAPELERÍA EJEMPLO S.A.',valor:12.4,ret:0,sis:'pub'},
+  {fecha:'2026-11-10',tipo:'Nota de Venta',num:'27',prov:'LIMPIEZA DEMO',valor:4.6,ret:0,sis:'no'}],obs:'Faltante en caja chica; una nota de venta no está registrada en el sistema.'});
+ Object.assign(s.fs,{fondo:300,custodio:A,bil:{20:2,10:4,5:6},mon:{1:40,0.5:30,0.25:120,0.1:100,0.05:60,0.01:100},cajas:[{n:'Cajas de apertura',v:91}],obs:'Sin novedad.'});
+ Object.assign(s.dg,{sistema:845.3,sob:0.4,falt:1.1,fechaVenta:'11/11/2026',custodio:A,bil:{20:30,10:12,5:8},mon:{1:20,0.5:10,0.25:20,0.1:15,0.01:10},
+  transf:[{fecha:'2026-11-11',banco:'Banco Dos',num:'TRX-55821',hora:'16:42',valor:53}],obs:'Sin novedad.'});
+ s.cr=[Object.assign(cajaNueva('activa'),{estacion:'AL024-ADM',custodio:'Salaberry Ugarte Renata Inés',venta:182.35,apertura:50,bil:{20:5,10:3,5:2},mon:{1:12,0.5:6,0.25:8,0.1:5,0.05:4,0.01:5},docs:{tdeb:{c:2,v:41.2},deuna:{c:1,v:8.4},transf:{c:1,v:24.6}},obs:'Faltante pequeño en la caja del administrador.'}),
+  Object.assign(cajaNueva('activa'),{estacion:'AL024-A',custodio:'Irigoyen Oyarzun Joaquín Quique',venta:96.1,apertura:50,bil:{20:2,10:4,5:3},mon:{1:18,0.5:8,0.25:10,0.1:6,0.05:2},docs:{tcred:{c:1,v:26.4}},obs:'Sobrante por vuelto no entregado.'})];
+ s.fm={ncajas:2,rows:[{aut:'4471200381',cad:'2027-02-10',sec:'077-001-000000315',secSis:'077-001-000000315',activo:'si',est:'AL024-ADM',obs:'Sin novedad'},
+  {aut:'4471200381',cad:'2026-12-20',sec:'077-002-000000088',secSis:'077-002-000000091',activo:'si',est:'AL024-A',obs:'Tres facturas emitidas sin registrar'}],obs:''};
+ s.hist={periodo:'octubre de 2026',rows:[['VILLANUEVA OYARZUN EMILIO VERA',12.4,9.8,3.1],['PARDIÑAS LARRAÑAGA FABIÁN ROCÍO',4.2,6.75,0],['URQUIZA RECALDE VALERIA ABRIL',1.05,0.3,0]]};
+ s.bitacora=[{acc:'Ejemplo ficticio E1 (arqueo completo)',en:new Date().toISOString()}];
+ return s;
+}
+
+/* ============ Eventos ============ */
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){let v=t.dataset.t==='num'?num(t.value):t.dataset.t==='expr'?expr(t.value):t.value;
+  if(t.dataset.t==='num'||t.dataset.t==='expr'){const bad=Number.isNaN(v);t.classList.toggle('inval',bad);t.setAttribute('aria-invalid',bad?'true':'false');if(bad)v=''}
+  if(t.dataset.k==='fs.fondo')S.fs.manual=true;
+  setP(t.dataset.k,v);
+  const ps=t.dataset.k.split('.'),hk=ps[0]==='cr'?'cr.'+ps[1]:ps[0];
+  if(['cc','fs','nd','dg','fm'].includes(hk)||ps[0]==='cr'){if(v!==''&&!S.horas[hk]&&PASOS[S.paso].id===ps[0]){const ahora=new Date().toISOString();S.horas[hk]=ahora;if(!S.meta.inicio){S.meta.inicio=ahora;bitacora('Arqueo iniciado al primer conteo')}}}
+  guardar();
+  if(t.tagName!=='SELECT'&&!('rr' in t.dataset))refrescar()}
+ else if(t.dataset.hz){S.ck.h[t.dataset.hz]=t.value;guardar()}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.k&&(t.tagName==='SELECT'||'rr' in t.dataset)){
+  if(t.dataset.k==='meta.pdv'){S.meta.pdv=t.value.toUpperCase().trim();const p=pdvInfo(S.meta.pdv);if(p&&!S.fs.manual)S.fs.fondo=p.fondo}
+  if(t.dataset.k==='meta.empresa'&&EMPRESAS[t.value]!=null&&!S.meta.ruc)S.meta.ruc=EMPRESAS[t.value];
+  guardar();pintar()}
+ else if(t.dataset.rub){S.rub[t.dataset.rub]=t.checked;guardar();pintar()}
+ else if(t.dataset.imp){S.imp[t.dataset.imp]=t.checked;guardar();const y=window.scrollY;pintar();window.scrollTo(0,y)}
+ else if(t.dataset.chk){setP(t.dataset.chk,t.checked);guardar();refrescar()}
+ else if(t.dataset.ck){S.ck.r[t.dataset.ck]=t.value;S.ck.manual[t.dataset.ck]=1;guardar();const y=window.scrollY;pintar();window.scrollTo(0,y)}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='sel-ejemplo'||!t.value)return;const cual=t.value;t.value='';
+ const nom={E1:'un arqueo completo con diferencias',E2:'un cierre de caja registradora',E3:'un arqueo con fondo NODO'}[cual];
+ const hacer=()=>{S=prep(ejemplo(cual));guardar();pintar(true);aviso('Ejemplo '+cual+' cargado')};
+ (S.meta.pdv||C.contados)?dialogo({titulo:'Cargar el ejemplo '+cual,mensaje:'Se reemplaza lo que tienes registrado en este navegador por el ejemplo ficticio de '+nom+'.',confirmar:'Cargar ejemplo',peligro:true},hacer):hacer()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cq-r')){e.preventDefault();e.target.click()}});
+document.addEventListener('click',e=>{
+ const ir=e.target.closest('[data-ir]');if(ir){S.paso=+ir.dataset.ir;guardar();pintar(true);return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='iniciar'){S.meta.inicio=new Date().toISOString();bitacora('Arqueo iniciado');guardar();pintar();aviso('Hora de inicio registrada: '+fHora(S.meta.inicio))}
+ else if(a==='agregar'){const arr=getP(b.dataset.p);
+  const base={'cc.docs':{fecha:fechaArqueo(),tipo:'Factura'},'fs.cajas':{n:'Caja #'+(arr.length+1),v:50},'dg.transf':{fecha:fechaArqueo()},'dg.dep':{fecha:fechaArqueo()},'fm.rows':{},'nd.cajas':{n:'Caja',v:''},'hist.rows':['','','','']}[b.dataset.p]||{};
+  arr.push(base);guardar();pintar()}
+ else if(a==='borrar'){const arr=getP(b.dataset.p),i=+b.dataset.i;arr.splice(i,1);
+  if(b.dataset.p==='cr'){const h={};Object.entries(S.horas).forEach(([k,v])=>{if(!k.startsWith('cr.'))h[k]=v;else{const j=+k.slice(3);if(j<i)h[k]=v;else if(j>i)h['cr.'+(j-1)]=v}});S.horas=h}
+  guardar();pintar()}
+ else if(a==='caja'){S.cr.push(cajaNueva(b.dataset.tipo,S.cr.filter(c=>c.tipo==='cerrada').length+1));guardar();pintar();aviso('Caja agregada')}
+ else if(a==='activar'){S.rub[b.dataset.r]=true;guardar();pintar()}
+ else if(a==='fondoStd'){const p=pdvInfo(S.meta.pdv);S.fs.fondo=p.fondo;S.fs.manual=false;guardar();pintar()}
+ else if(a==='componer'){const t=obsCompuesta();if(!t){aviso('Los formatos aún no tienen observaciones.','err');return}
+  const hacer=()=>{S.res.obs=t;guardar();pintar();aviso('Observaciones compuestas')};
+  S.res.obs?dialogo({titulo:'Reemplazar observaciones',mensaje:'Ya escribiste observaciones generales. Se reemplazarán por las de cada formato.',confirmar:'Reemplazar'},hacer):hacer()}
+ else if(a==='cerrar'){dialogo({titulo:'Finalizar el arqueo',mensaje:'Los valores quedan fijos en solo lectura y se generan las actas. Podrás reabrirlo, pero quedará registrado en la bitácora.',confirmar:'Finalizar arqueo'},()=>{S.meta.cierre=new Date().toISOString();bitacora('Arqueo finalizado');guardar();pintar();aviso('Arqueo finalizado; las actas ya están disponibles')})}
+ else if(a==='reabrir'){dialogo({titulo:'Reabrir el arqueo',mensaje:'Los valores se podrán editar otra vez y la reapertura quedará en la bitácora.',confirmar:'Reabrir',peligro:true},()=>{S.meta.cierre=null;bitacora('Arqueo reabierto');guardar();pintar()})}
+ else if(a==='impIni'){if(!S.meta.inicio){S.meta.inicio=new Date().toISOString();bitacora('Arqueo iniciado al imprimir el acta de inicio');guardar();pintar()}
+  const z=$('#zona-impresion');z.innerHTML=`<article class="acta formato">${actaInicio(C)}</article>`;document.body.classList.add('imprimiendo');
+  try{window.print()}catch(err){aviso('Esta vista no permite imprimir. Descárgala desde el paso Actas.','err')}setTimeout(()=>document.body.classList.remove('imprimiendo'),500)}
+ else if((a==='imprimir'||a==='impRes'||a==='descActa')&&!cerrado()){aviso('Las actas se generan al finalizar el arqueo.','err')}
+ else if(a==='imprimir'||a==='impRes'){const z=$('#zona-impresion');z.innerHTML=a==='impRes'?`<article class="acta">${resumenHTML(C)}</article>`:actasSel(C).map(x=>`<article class="acta formato">${x.html()}</article>`).join('');document.body.classList.add('imprimiendo');
+  try{window.print()}catch(err){aviso('Esta vista no permite imprimir. Descarga el acta y ábrela en el navegador.','err')}setTimeout(()=>document.body.classList.remove('imprimiendo'),500)}
+ else if(a==='descActa')guardarArchivo(`Actas_arqueo_${S.meta.pdv||'PDV'}_${fechaArqueo()}.html`,actaDocumento());
+ else if(a==='json'){const txt=JSON.stringify(payload(),null,2);dialogo({titulo:'Datos para el sistema de asignación',mensaje:'Esta es la estructura que el arqueo enviaría a la API al cerrarse. Sirve de contrato para el desarrollo en Django y Angular.',confirmar:dlOK?'Descargar JSON':'Cerrar',cancelar:'Cerrar',ocultarCancelar:!dlOK,pre:txt},()=>{if(dlOK)guardarArchivo(`Arqueo_${S.meta.pdv||'PDV'}_${fechaArqueo()}.json`,txt)})}
+ 
+ else if(a==='nuevo'){dialogo({titulo:'Empezar un arqueo nuevo',mensaje:'Se borra todo lo registrado en este navegador. Esta acción no se puede deshacer.',confirmar:'Borrar y empezar',peligro:true},()=>{S=prep(nuevo());guardar();pintar(true);aviso('Arqueo nuevo listo')})}
+});
+
+/* ============ Arranque ============ */
+$('#lista-pdv').innerHTML=PDVS.map(p=>`<option value="${p[0]}">Nivel ${p[1]} · ${titulo(p[3])}</option>`).join('');
+pintar();
+
+</script>
+</body>
+</html>
