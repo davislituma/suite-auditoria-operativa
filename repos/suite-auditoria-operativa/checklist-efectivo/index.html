@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checklist de control del efectivo · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1C2B2A; --ink-2:#4B5E5B; --ink-3:#7B8E8A;
+  --paper:#F3F7F6; --surface:#FFFFFF; --surface-2:#EAF2F0;
+  --line:#D4E2DF; --line-2:#BCD0CC;
+  --ok:#1C7A57; --ok-bg:#E3F3EC;
+  --bad:#B42318; --bad-bg:#FCE9E7;
+  --na:#5B6478; --na-bg:#ECEEF2;
+  --warn:#9A5B00; --warn-bg:#FFF3DC;
+  --accent:#0F766E; --accent-bg:#E1F3F0;
+  --shadow:0 1px 2px rgba(20,30,55,.06),0 2px 8px rgba(20,30,55,.05);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#E6EAF2; --ink-2:#B2BBCB; --ink-3:#8590A5;
+    --paper:#12161F; --surface:#1A202C; --surface-2:#222A38;
+    --line:#2E3747; --line-2:#3C4659;
+    --ok:#4CC491; --ok-bg:#163327;
+    --bad:#F2796D; --bad-bg:#3A1C1A;
+    --na:#A6AFBF; --na-bg:#2A3140;
+    --warn:#F0B450; --warn-bg:#382A12;
+    --accent:#5FD3C3; --accent-bg:#123532;
+    --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#E6EAF2; --ink-2:#B2BBCB; --ink-3:#8590A5;
+  --paper:#12161F; --surface:#1A202C; --surface-2:#222A38;
+  --line:#2E3747; --line-2:#3C4659;
+  --ok:#4CC491; --ok-bg:#163327;
+  --bad:#F2796D; --bad-bg:#3A1C1A;
+  --na:#A6AFBF; --na-bg:#2A3140;
+  --warn:#F0B450; --warn-bg:#382A12;
+  --accent:#5FD3C3; --accent-bg:#123532;
+  --shadow:none; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+/* Barra superior */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}
+.brand b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.brand span{font-size:12.5px;color:var(--ink-3)}
+.nav{display:flex;gap:4px}
+.nav button{border:0;background:none;padding:8px 12px;border-radius:8px;color:var(--ink-2);font-weight:600;font-size:14px}
+.nav button[aria-current="page"]{background:var(--accent-bg);color:var(--accent)}
+.role{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-3)}
+.role select{border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:6px 8px;font-weight:600;color:var(--ink)}
+
+main{padding:22px 0 80px}
+h1{font-size:24px;line-height:1.2;margin:0 0 4px;letter-spacing:-.015em}
+h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--ink-3);margin:0 0 20px;font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+
+.btn{border:1px solid var(--line-2);background:var(--surface);padding:9px 14px;border-radius:9px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0B1F1D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0B1F1D}}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.ghost{border-color:transparent;background:none;color:var(--ink-2)}
+.btn.sm{padding:5px 9px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.pad{padding:18px}
+
+/* Cabecera del checklist */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2);font-weight:600}
+label.f input,label.f select,textarea.t{border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:8px 10px;font-weight:400;font-size:15px;color:var(--ink)}
+label.f input[readonly]{background:var(--surface-2);color:var(--ink-2)}
+textarea.t{width:100%;resize:vertical;min-height:44px}
+.req{color:var(--bad)}
+
+/* Tira de puntaje */
+.score{position:sticky;top:calc(env(safe-area-inset-top,0px) + 61px);z-index:10;margin:18px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+.big{display:flex;align-items:baseline;gap:8px}
+.big strong{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.big small{color:var(--ink-3);font-size:13px;line-height:1.25}
+.secbars{display:flex;gap:14px;flex:1;min-width:260px;flex-wrap:wrap}
+.sb{flex:1;min-width:110px}
+.sb .lbl{font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+.sb .lbl b{color:var(--ink);font-weight:700}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
+.bar i.mid{background:var(--warn)} .bar i.low{background:var(--bad)}
+.prog{font-size:13px;color:var(--ink-2)}
+
+/* Secciones e ítems */
+.sec{margin-bottom:18px;overflow:hidden}
+.sec-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.sec-h .pct{margin-left:auto;font-weight:800;font-size:18px}
+.sec-h .cnt{font-size:13px;color:var(--ink-3)}
+.item{display:grid;grid-template-columns:34px 1fr auto;gap:4px 12px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:start}
+.item:last-of-type{border-bottom:0}
+.item .n{font-weight:700;color:var(--ink-3);padding-top:6px}
+.item .q{padding-top:5px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn);margin-left:6px;vertical-align:1px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:8px 0;width:56px;font-weight:700;font-size:14px;color:var(--ink-2)}
+.seg button+button{border-left:1px solid var(--line-2)}
+.seg button[aria-pressed="true"][data-v="SI"]{background:var(--ok);color:#fff}
+.seg button[aria-pressed="true"][data-v="NO"]{background:var(--bad);color:#fff}
+.seg button[aria-pressed="true"][data-v="NA"]{background:var(--na);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#111}}
+.seg[aria-disabled="true"] button{cursor:default}
+.hz{grid-column:2 / -1}
+.hz label{font-size:12.5px;font-weight:600;color:var(--bad);display:block;margin-bottom:3px}
+.hz.opt label{color:var(--ink-3)}
+.item.miss{background:var(--warn-bg)}
+.obs{padding:14px 18px;border-top:1px solid var(--line);background:var(--surface)}
+.obs label{font-size:13px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:4px}
+
+/* Firmas */
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.sig canvas{width:100%;height:150px;border:1px dashed var(--line-2);border-radius:10px;background:var(--surface);touch-action:none;display:block}
+.sig .cap{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--ink-2)}
+.sig img{width:100%;height:150px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff}
+
+/* Historial */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{font-size:12.5px;color:var(--ink-3);font-weight:600;background:var(--surface-2)}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700}
+.pill.b{background:var(--warn-bg);color:var(--warn)} .pill.c{background:var(--ok-bg);color:var(--ok)}
+.num{text-align:right}
+.empty{padding:40px 18px;text-align:center;color:var(--ink-2)}
+
+/* Editor de plantilla */
+.ed-sec{margin-bottom:16px}
+.ed-sec .sec-h input{flex:1;font-weight:700;font-size:16px;border:1px solid transparent;background:transparent;border-radius:6px;padding:4px 6px}
+.ed-sec .sec-h input:hover,.ed-sec .sec-h input:focus{border-color:var(--line-2);background:var(--surface)}
+.ed-item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);align-items:start}
+.ed-item textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;resize:vertical;min-height:40px;background:var(--surface)}
+.ed-item.off textarea{opacity:.5;text-decoration:line-through}
+.ed-tools{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:240px}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink-2);padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+.log li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink-2)}
+.log{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.note{background:var(--accent-bg);color:var(--ink);border-radius:10px;padding:12px 14px;font-size:14px}
+.alert{background:var(--warn-bg);color:var(--ink);border-left:3px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:14px;margin:12px 0}
+.alert ul{margin:6px 0 0;padding-left:18px}
+
+/* Modal */
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(640px,94vw)}
+dialog::backdrop{background:rgba(10,15,30,.45)}
+dialog .pad h2{margin-bottom:8px}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.on{opacity:1}
+
+/* Acta (vista y impresión) */
+.acta{background:#fff;color:#1a1a1a;border:1px solid var(--line);border-radius:4px;padding:28px 32px;max-width:900px;margin:0 auto;font-size:13px}
+.acta table{border:1px solid #9DB3AE}
+.acta th,.acta td{border:1px solid #9DB3AE;padding:6px 8px;font-size:12px;background:#fff;color:#1a1a1a}
+.acta th{background:#E5F1EE;color:#1a1a1a}
+.acta .hdr{display:grid;grid-template-columns:150px 1fr 190px;border:1px solid #9DB3AE;margin-bottom:16px}
+.acta .hdr>div{padding:10px;border-right:1px solid #9DB3AE;display:flex;align-items:center;justify-content:center;text-align:center}
+.acta .hdr>div:last-child{border-right:0;flex-direction:column;align-items:flex-start;font-size:11.5px;gap:2px}
+.acta .logo{font-weight:800;font-size:20px;letter-spacing:.06em;color:#0F766E}
+.acta .ttl{font-weight:700;font-size:15px}
+.acta h3{font-size:13px;margin:18px 0 6px;color:#0F766E}
+.acta .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;margin-bottom:6px}
+.acta .kv div span{color:#555}
+.acta .c{text-align:center;width:42px}
+.acta .res td.p{font-weight:700;text-align:right}
+.acta .firmas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px}
+.acta .firmas div{text-align:center}
+.acta .firmas img{height:80px;max-width:100%;object-fit:contain;display:block;margin:0 auto}
+.acta .firmas .ln{border-top:1px solid #333;padding-top:4px;margin-top:4px;font-weight:600}
+.acta .crit{color:#B42318;font-weight:700}
+.acta .graf{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px;align-items:start}
+.acta figure{margin:0;border:1px solid #9DB3AE;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:0;break-inside:avoid;page-break-inside:avoid}
+.acta figure>div{width:100%}
+.acta svg.chart{display:block;width:100%;height:auto;margin:0 auto}
+.acta figure .btn{align-self:flex-start}
+.acta figcaption{font-size:12px}
+.acta .minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.acta .hz-list{margin:0;padding-left:18px}.acta .hz-list li{margin-bottom:4px}
+.acta .btn{background:#fff;color:#0F766E;border-color:#BCD0CC}
+
+@media (max-width:640px){
+  .item{grid-template-columns:26px 1fr}
+  .item .seg{grid-column:2}
+  .score{gap:12px}
+  .acta{padding:16px}
+  .acta .hdr{grid-template-columns:1fr}
+  .acta .hdr>div{border-right:0;border-bottom:1px solid #9DB3AE}
+  .acta .kv{grid-template-columns:1fr 1fr}
+  .acta .graf{grid-template-columns:1fr}
+  .acta .minis{grid-template-columns:1fr 1fr}
+  .ed-item{grid-template-columns:22px 1fr}
+  .ed-tools{grid-column:2;justify-content:flex-start;max-width:none}
+}
+@media print{
+  body{background:#fff}
+  body::before,.top,.noprint,.toast{display:none!important}
+  main{padding:0}
+  .wrap{max-width:none;padding:0}
+  .acta{border:0;padding:0;max-width:none}
+  .acta table{page-break-inside:auto}
+  .acta tr{page-break-inside:avoid}
+  :root{padding:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>Checklist de control del efectivo</b><span>Auditoría operativa · Demo de portafolio</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="role">
+      <label for="role">Perfil</label>
+      <select id="role">
+        <option value="auditor">Auditor</option>
+        <option value="coordinadora">Coordinadora de auditoría</option>
+        <option value="lider">Líder de auditoría</option>
+      </select>
+    </div>
+  </div>
+</header>
+<main><div class="wrap" id="app"></div></main>
+<dialog id="dlg"><div class="pad" id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+const KEY="demo-checklist-efectivo-v1";
+const ROLES={auditor:"Auditor",coordinadora:"Coordinadora de auditoría",lider:"Líder de auditoría"};
+const UNIDADES=["Farmacias Alfa","Farmacias Beta","Tiendas Gamma"];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hoy=()=>new Date().toISOString().slice(0,10);
+const fmtF=d=>{if(!d)return"";const [y,m,dd]=d.slice(0,10).split("-");return `${dd}/${m}/${y}`};
+const fmtFH=iso=>{if(!iso)return"";const d=new Date(iso);return d.toLocaleDateString("es-EC")+" "+d.toLocaleTimeString("es-EC",{hour:"2-digit",minute:"2-digit"})};
+const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+/* ---------- Plantilla base (checklist de efectivo de ejemplo) ---------- */
+function I(t,c){return {id:uid(),texto:t,critico:!!c,activo:true}}
+function plantillaBase(){
+  return {
+    codigo:"DEMO-AUD-F210", nombre:"Check List de efectividad en el control", version:"2.0", fechaEmision:"2026-01-15",
+    secciones:[
+      {id:uid(),titulo:"Arqueo de caja registradora",items:[
+        I("Limpieza y orden del área de trabajo."),
+        I("Objetos personales fuera del área de cajas (bolsos, billetes, dinero, celulares, etc.)."),
+        I("Resguardo del efectivo (dentro de caja registradora).",1),
+        I("Orden en las denominaciones (separados los billetes y monedas dentro de la gaveta)."),
+        I("Avances de efectivo realizados de forma correcta (cada $80 y con el debido documento de respaldo).",1),
+        I("Facturas manuales con su respectiva descarga electrónica, entregadas a clientes y secuencia de documentos."),
+        I("La factura manual debe estar descargada dentro del mismo mes de elaboración."),
+        I("No debe existir presencia de documentos con fechas de días anteriores, así como presencia de medicina en el área de caja registradora."),
+        I("Los cajeros cumplieron con el arqueo de caja al cierre de su caja (no aplica para salidas de almuerzo)."),
+        I("Los valores se encontraron cuadrados.",1)]},
+      {id:uid(),titulo:"Arqueo de depósito general",items:[
+        I("Limpieza y orden del área de trabajo."),
+        I("Resguardo del efectivo (dentro de caja temporizadora).",1),
+        I("Control y orden de documentos y dinero (con sus respectivos cierres de caja y por bultos de mínimo $80,00 y máximo $160,00), según el nivel de farmacia."),
+        I("Si el dinero se encuentra listo para ser retirado por el blindado, el documento debe estar correctamente elaborado (sin tachones)."),
+        I("Control de faltantes o sobrantes en cierre de caja de cada dependiente (revisar los valores en el sistema).",1),
+        I("El administrador o segundo al mando recepta los avances de dinero de los dependientes, respaldados con el debido documento, fecha de recepción y firmas."),
+        I("Existencia de papeletas de depósito (en caso de haberse realizado depósitos de ventas diarias)."),
+        I("El dinero de fin de semana se encuentra ordenado en paquetes de mínimo $80,00 y máximo $160,00, según el nivel de farmacia (resguardado en caja fuerte)."),
+        I("Los valores manejados por depósitos no superan $1.200 (excepto AL245, máximo $2.500). Excepción: después de las 18:00 y sábados hasta las 13:00.",1),
+        I("Los valores se encontraron cuadrados.",1)]},
+      {id:uid(),titulo:"Arqueo fondo de caja chica",items:[
+        I("Efectividad del manejo (el consumo no supera lo aprobado para cada compra, $25,00; si se supera, tiene la respectiva autorización)."),
+        I("Control y orden de documentos (documentos autorizados, facturas correctamente elaboradas, sin errores administrativos)."),
+        I("Legalidad de documentos (autorizados por el SRI; si la factura es electrónica, debe estar descargada)."),
+        I("Correcta aplicación de retenciones, adjuntas a las facturas correspondientes."),
+        I("Si el administrador solicita cupo adicional para gastos emergentes u otro gasto adicional, cuenta con la debida autorización y el respaldo de los pagos."),
+        I("Resguardo correcto del efectivo.",1),
+        I("Control y orden de reposiciones de dinero (copia o escaneo, Excel de los soportes enviados a Contabilidad y seguimiento en caso de retrasos)."),
+        I("Las facturas se ingresan el mismo día o máximo 24 horas después de la compra."),
+        I("No existen facturas de meses anteriores; todos los documentos se liquidan antes del 20 de cada mes."),
+        I("La transferencia de Contabilidad por fondos devueltos se cobra dentro de 72 horas (desde el día en que se procesó la transferencia a la farmacia)."),
+        I("Los valores se encontraron cuadrados.",1)]},
+      {id:uid(),titulo:"Arqueo fondo de sueltos",items:[
+        I("El monto autorizado para sueltos está debidamente actualizado."),
+        I("Efectividad del manejo (debidamente distribuido para cada dependiente, así como el dinero para sueltos)."),
+        I("La recepción del fondo de apertura entregado a los dependientes es contada por el administrador o encargado del PDV."),
+        I("El cambio de sueltos está separado del dinero de caja chica (en distintas bolsas, paquetes o tulas)."),
+        I("Resguardo del efectivo (dentro de caja manual o lugar estratégico).",1),
+        I("Dispone del fondo requerido, con todas las denominaciones necesarias (desde monedas de USD 0,01 hasta USD 1) para la apertura y correcta operación de la caja."),
+        I("Los valores estuvieron cuadrados.",1)]}
+    ],
+    log:[{fecha:new Date().toISOString(),rol:"Sistema",accion:"Plantilla inicial de demostración."}]
+  };
+}
+
+/* Ejemplo precargado con respuestas ficticias */
+function ejemplo(pl){
+  const snap=JSON.parse(JSON.stringify(pl)); delete snap.log;
+  const S=snap.secciones, r={};
+  const put=(s,arr,hz)=>arr.forEach((v,i)=>{r[S[s].items[i].id]={r:v,h:(hz&&hz[i])||""}});
+  put(0,["SI","NO","SI","SI","NO","SI","SI","SI","SI","NO"],{1:"Celular y bolso del cajero dentro del área de caja.",4:"Dos avances de efectivo entregados sin documento de respaldo.",9:"Faltante de $4,37 en la caja 2."});
+  put(1,["SI","NO","SI","NO","SI","SI","NO","SI","SI","SI"],{1:"Caja temporizadora abierta durante la jornada.",3:"Documento del retiro de valores con enmiendas.",6:"No había papeletas del depósito del día anterior."});
+  put(2,["SI","SI","NO","SI","SI","SI","SI","SI","SI","SI","SI"],{2:"Una nota de venta sin autorización vigente."});
+  put(3,["SI","SI","SI","NO","SI","NO","SI"],{3:"Sueltos guardados junto con la caja chica.",5:"Faltan monedas de $0,05."});
+  return {id:uid(),estado:"cerrado",ejemplo:true,
+    cab:{pdv:"AL156",unidad:"Farmacias Alfa",provincia:"Región Norte",ciudad:"Valle Claro",fecha:"2026-03-18",mes:"Marzo",auditor:"Goicoechea Echenique Fausto Mateo",admin:"Echenique Zubiri Violeta Clara",asignacion:"DEMO-0042"},
+    plantilla:snap,resp:r,obs:{},firmas:{},creado:new Date().toISOString(),cerrado:new Date().toISOString()};
+}
+
+/* ---------- Estado y persistencia ---------- */
+let DB=null, ROLE="auditor", VIEW="historial", CUR=null, ED=null;
+function load(){
+  try{const raw=localStorage.getItem(KEY); if(raw){DB=JSON.parse(raw)}}catch(e){}
+  if(!DB||!DB.plantilla){const pl=plantillaBase();DB={plantilla:pl,checklists:[ejemplo(pl)],usuarios:{auditor:"Goicoechea Echenique Fausto Mateo",coordinadora:"Coordinadora de Auditoría",lider:"Líder de Auditoría"}};save()}
+  try{ROLE=localStorage.getItem(KEY+"-rol")||"auditor"}catch(e){}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast("No se pudo guardar en este navegador. Los datos se mantienen solo mientras la página esté abierta.")}}
+const puedeEditarPlantilla=()=>ROLE==="coordinadora"||ROLE==="lider";
+const esAuditor=()=>ROLE==="auditor";
+const nombreRol=()=>DB.usuarios[ROLE]||ROLES[ROLE];
+
+/* ---------- Cálculo ---------- */
+function calc(ch){
+  const pl=ch.plantilla, secs=[]; let tSi=0,tNo=0,tTot=0,tResp=0; const criticos=[],hallazgos=[];
+  pl.secciones.forEach(s=>{
+    let si=0,no=0; const items=s.items.filter(i=>i.activo);
+    items.forEach((it,ix)=>{const a=ch.resp[it.id]; if(!a)return; if(a.r==="SI")si++; else if(a.r==="NO"){no++; hallazgos.push({sec:s.titulo,n:ix+1,texto:it.texto,h:a.h,critico:it.critico}); if(it.critico)criticos.push({sec:s.titulo,n:ix+1,texto:it.texto,h:a.h})}});
+    const pct=(si+no)?si/(si+no)*100:null;
+    secs.push({id:s.id,titulo:s.titulo,si,no,total:items.length,resp:si+no,pct});
+    tSi+=si;tNo+=no;tTot+=items.length;tResp+=si+no;
+  });
+  /* Puntos que cumplen / total de puntos revisados */
+  const pct=(tSi+tNo)?tSi/(tSi+tNo)*100:null;
+  return {secs,si:tSi,no:tNo,total:tTot,resp:tResp,pct,criticos,hallazgos};
+}
+const p2=v=>v===null||v===undefined?"—":v.toFixed(2).replace(".",",")+"%";
+const lvl=v=>v===null?"":v>=90?"":v>=75?"mid":"low";
+
+/* ---------- Navegación ---------- */
+function nav(){
+  const items=[["historial","Checklists"]];
+  if(puedeEditarPlantilla()) items.push(["plantilla","Plantilla"]);
+  document.getElementById("nav").innerHTML=items.map(([k,t])=>`<button data-go="${k}" ${VIEW===k||(k==="historial"&&(VIEW==="llenar"||VIEW==="acta"))?'aria-current="page"':""}>${t}</button>`).join("");
+}
+function go(v,id){VIEW=v;CUR=id||null;if(v==="plantilla")ED=JSON.parse(JSON.stringify(DB.plantilla));render();window.scrollTo(0,0)}
+function render(){nav();const a=document.getElementById("app");
+  if(VIEW==="historial")a.innerHTML=vHistorial();
+  else if(VIEW==="llenar")a.innerHTML=vLlenar();
+  else if(VIEW==="acta")a.innerHTML=vActa();
+  else if(VIEW==="plantilla")a.innerHTML=vPlantilla();
+  if(VIEW==="llenar")initFirmas();
+}
+
+/* ---------- Vista: historial ---------- */
+function vHistorial(){
+  const list=[...DB.checklists].sort((a,b)=>(b.creado||"").localeCompare(a.creado||""));
+  const pl=DB.plantilla;
+  let h=`<div class="row" style="margin-bottom:6px"><div><h1>Checklists de efectivo</h1><p class="sub">Plantilla vigente: ${esc(pl.codigo)} versión ${esc(pl.version)} · ${pl.secciones.length} secciones · ${pl.secciones.reduce((a,s)=>a+s.items.filter(i=>i.activo).length,0)} puntos de revisión</p></div><div class="spacer"></div>`;
+  h+=`<button class="btn ghost" data-act="exportar">Ver datos para integración</button>`;
+  if(esAuditor()) h+=`<button class="btn primary" data-act="nuevo">Nuevo checklist</button>`;
+  h+=`</div>`;
+  if(!esAuditor()) h+=`<div class="note" style="margin-bottom:16px">Con el perfil ${esc(ROLES[ROLE])} puedes revisar los checklists y editar la plantilla. Solo el auditor llena el checklist.</div>`;
+  if(!list.length) return h+`<div class="card empty">Aún no hay checklists. ${esAuditor()?"Crea el primero con “Nuevo checklist”.":"El auditor los crea desde su perfil."}</div>`;
+  h+=`<div class="card tbl-wrap"><table><thead><tr><th>PDV</th><th>Fecha</th><th>Auditor</th><th>Versión</th><th>Estado</th><th class="num">No cumple</th><th class="num">Cumplimiento</th></tr></thead><tbody>`;
+  list.forEach(c=>{const k=calc(c);
+    h+=`<tr class="click" data-open="${c.id}" tabindex="0"><td><b>${esc(c.cab.pdv||"Sin PDV")}</b>${c.ejemplo?' <span class="tag">Ejemplo</span>':""}<div style="font-size:12.5px;color:var(--ink-3)">${esc(c.cab.unidad||"")}</div></td><td>${fmtF(c.cab.fecha)}</td><td>${esc(c.cab.auditor)}</td><td>${esc(c.plantilla.version)}</td><td><span class="pill ${c.estado==="cerrado"?"c":"b"}">${c.estado==="cerrado"?"Cerrado":"En curso"}</span></td><td class="num">${k.no}${k.criticos.length?` <span class="tag">${k.criticos.length} crítico${k.criticos.length>1?"s":""}</span>`:""}</td><td class="num"><b>${p2(k.pct)}</b></td></tr>`});
+  return h+`</tbody></table></div>`;
+}
+
+/* ---------- Vista: llenar ---------- */
+function vLlenar(){
+  const c=DB.checklists.find(x=>x.id===CUR); if(!c) return "";
+  const ro=!esAuditor()||c.estado==="cerrado";
+  const k=calc(c), pl=c.plantilla, cb=c.cab;
+  let h=`<div class="row noprint"><button class="btn ghost" data-go="historial">‹ Checklists</button><div class="spacer"></div>${!ro?`<button class="btn danger sm" data-act="borrar">Eliminar borrador</button>`:""}</div>
+  <h1>${esc(pl.nombre)}</h1><p class="sub">${esc(pl.codigo)} · versión ${esc(pl.version)} · emitido el ${fmtF(pl.fechaEmision)}${ro&&c.estado!=="cerrado"?" · Solo lectura (perfil "+esc(ROLES[ROLE])+")":""}</p>
+  <div class="card pad"><div class="grid">
+    ${fld("pdv","Punto de venta",cb.pdv,ro,true,'list="pdvs" placeholder="Ej. AL116"')}
+    <label class="f">Unidad de negocio <span class="req">*</span><select data-cab="unidad" ${ro?"disabled":""}>${UNIDADES.map(u=>`<option ${cb.unidad===u?"selected":""}>${u}</option>`).join("")}</select></label>
+    ${fld("provincia","Provincia",cb.provincia,ro,false)}
+    ${fld("ciudad","Ciudad",cb.ciudad,ro,false)}
+    ${fld("fecha","Fecha",cb.fecha,ro,true,'type="date"')}
+    ${fld("mes","Mes",cb.mes,true,false)}
+    ${fld("auditor","Auditor responsable",cb.auditor,true,false)}
+    ${fld("admin","Administrador del PDV",cb.admin,ro,true)}
+    ${fld("asignacion","N.° de asignación (sistema de seguimiento)",cb.asignacion,ro,false,'placeholder="Se completará al integrar"')}
+  </div><datalist id="pdvs"><option>AL116</option><option>AL100</option><option>AL156</option><option>AL033</option><option>AL245</option><option>GM001</option><option>GM002</option></datalist></div>
+  <div class="score" id="score">${scoreHTML(k)}</div>`;
+  pl.secciones.forEach(s=>{
+    const items=s.items.filter(i=>i.activo); if(!items.length)return;
+    const ks=k.secs.find(x=>x.id===s.id);
+    h+=`<section class="card sec"><div class="sec-h"><h2>${esc(s.titulo)}</h2><span class="cnt" data-cnt="${s.id}">${ks.resp}/${ks.total}</span><span class="pct" data-pct="${s.id}">${p2(ks.pct)}</span></div>`;
+    items.forEach((it,ix)=>{const a=c.resp[it.id]||{};
+      h+=`<div class="item" id="it-${it.id}"><span class="n">${ix+1}</span><div class="q">${esc(it.texto)}${it.critico?'<span class="tag">Crítico</span>':""}</div>
+      <div class="seg" role="group" aria-label="Respuesta punto ${ix+1}" ${ro?'aria-disabled="true"':""}>${["SI","NO"].map(v=>`<button type="button" data-ans="${it.id}" data-v="${v}" aria-pressed="${a.r===v}" ${ro?"disabled":""}>${v==="SI"?"Sí":"No"}</button>`).join("")}</div>
+      <div class="hz ${a.r==="NO"?"":"opt"}" data-hzbox="${it.id}" ${a.r==="NO"||a.h?"":"hidden"}><label for="hz-${it.id}">${a.r==="NO"?"Hallazgo relevante (obligatorio)":"Nota"}</label><textarea class="t" id="hz-${it.id}" data-hz="${it.id}" rows="2" ${ro?"readonly":""} placeholder="Describe qué se encontró, montos y responsables">${esc(a.h||"")}</textarea></div></div>`;
+    });
+    h+=`<div class="obs"><label for="obs-${s.id}">Observaciones de ${esc(s.titulo.toLowerCase())}</label><textarea class="t" id="obs-${s.id}" data-obs="${s.id}" rows="2" ${ro?"readonly":""}>${esc(c.obs[s.id]||"")}</textarea></div></section>`;
+  });
+  h+=`<div class="card pad"><h2 style="margin-bottom:12px">Firmas</h2><div class="sigs">${firma("auditor","Auditor responsable",cb.auditor,c,ro)}${firma("admin","Administrador del punto de venta",cb.admin,c,ro)}</div></div>
+  <div id="val"></div>
+  <div class="row noprint" style="margin-top:16px"><div class="spacer"></div>${!ro?`<button class="btn" data-act="guardar">Guardar avance</button><button class="btn primary" data-act="cerrar">Cerrar y generar acta</button>`:`<button class="btn primary" data-act="veracta">Ver acta</button>`}</div>`;
+  return h;
+}
+function fld(k,l,v,ro,req,extra){return `<label class="f">${l}${req?' <span class="req">*</span>':""}<input data-cab="${k}" value="${esc(v||"")}" ${ro?"readonly":""} ${extra||""}></label>`}
+function firma(k,l,nombre,c,ro){
+  const img=c.firmas[k];
+  if(ro) return `<div class="sig"><div style="font-weight:600;margin-bottom:6px">${l}</div>${img?`<img alt="Firma ${l}" src="${img}">`:`<div class="empty card">Sin firma</div>`}<div class="cap"><span>${esc(nombre||"")}</span></div></div>`;
+  return `<div class="sig"><div style="font-weight:600;margin-bottom:6px">${l} <span class="req">*</span></div><canvas data-sig="${k}" aria-label="Área de firma ${l}"></canvas><div class="cap"><span>${esc(nombre||"Firme dentro del recuadro")}</span><button class="btn ghost sm" type="button" data-clear="${k}">Borrar firma</button></div></div>`;
+}
+function scoreHTML(k){
+  return `<div class="big"><strong>${p2(k.pct)}</strong><small>Cumplimiento<br>${k.resp}/${k.total} respondidos</small></div>
+  <div class="secbars">${k.secs.map(s=>`<div class="sb"><div class="lbl"><span>${esc(corto(s.titulo).replace(/^./,m=>m.toUpperCase()))}</span><b>${s.pct===null?"—":Math.round(s.pct)+"%"}</b></div><div class="bar"><i class="${lvl(s.pct)}" style="width:${s.pct||0}%"></i></div></div>`).join("")}</div>
+  <div class="prog">Sí ${k.si} · No ${k.no}${k.criticos.length?` · <b style="color:var(--bad)">${k.criticos.length} crítico${k.criticos.length>1?"s":""} incumplido${k.criticos.length>1?"s":""}</b>`:""}</div>`;
+}
+function refreshScore(c){
+  const k=calc(c); document.getElementById("score").innerHTML=scoreHTML(k);
+  k.secs.forEach(s=>{const p=document.querySelector(`[data-pct="${s.id}"]`),n=document.querySelector(`[data-cnt="${s.id}"]`); if(p)p.textContent=p2(s.pct); if(n)n.textContent=`${s.resp}/${s.total}`});
+}
+
+/* Firmas en canvas */
+function initFirmas(){
+  const c=DB.checklists.find(x=>x.id===CUR);
+  document.querySelectorAll("canvas[data-sig]").forEach(cv=>{
+    const k=cv.dataset.sig, ctx=cv.getContext("2d"), r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+    cv.width=r.width*dpr; cv.height=r.height*dpr; ctx.scale(dpr,dpr); ctx.lineWidth=2; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#1C2B2A";
+    ctx.fillStyle="#fff"; ctx.fillRect(0,0,r.width,r.height);
+    if(c.firmas[k]){const im=new Image(); im.onload=()=>ctx.drawImage(im,0,0,r.width,r.height); im.src=c.firmas[k]}
+    let dn=false,last=null;
+    const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+    cv.addEventListener("pointerdown",e=>{dn=true;last=pt(e);cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener("pointermove",e=>{if(!dn)return;const p=pt(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();last=p});
+    const end=()=>{if(!dn)return;dn=false;c.firmas[k]=cv.toDataURL("image/png");save()};
+    cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end); cv.addEventListener("pointerleave",end);
+  });
+}
+
+function validar(c){
+  const e=[], cb=c.cab, k=calc(c);
+  if(!cb.pdv)e.push("Indica el punto de venta.");
+  if(!cb.admin)e.push("Indica el administrador del PDV.");
+  if(!cb.fecha)e.push("Indica la fecha.");
+  if(k.resp<k.total)e.push(`Faltan ${k.total-k.resp} puntos por responder (marcados en amarillo).`);
+  let sinHz=0; c.plantilla.secciones.forEach(s=>s.items.filter(i=>i.activo).forEach(i=>{const a=c.resp[i.id]; if(a&&a.r==="NO"&&!(a.h||"").trim())sinHz++}));
+  if(sinHz)e.push(`${sinHz} punto${sinHz>1?"s":""} marcado${sinHz>1?"s":""} como “No” sin hallazgo descrito.`);
+  if(!c.firmas.auditor)e.push("Falta la firma del auditor.");
+  if(!c.firmas.admin)e.push("Falta la firma del administrador del PDV.");
+  return e;
+}
+
+/* ---------- Gráficos (colores de la demo: cumple verde azulado, no cumple coral) ---------- */
+const corto=t=>String(t).replace(/^(arqueo|conteo)\s+(de\s+)?/i,"").replace(/^fondo de caja chica$/i,"caja chica").replace(/^fondo de sueltos$/i,"fondos sueltos");
+const C_OK="#0F766E", C_NO="#E8505B", FONT="Arial,Helvetica,sans-serif";
+function pieSVG(pct,titulo,w){
+  const h=Math.round(w*0.86), cx=w/2, cy=h*0.53, r=w*0.3, v=pct===null?0:pct/100;
+  const pt=a=>[cx+r*Math.sin(a*2*Math.PI),cy-r*Math.cos(a*2*Math.PI)];
+  let slices="";
+  if(v>=0.9999) slices=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C_OK}"/>`;
+  else if(v<=0.0001) slices=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C_NO}"/>`;
+  else{const [x1,y1]=pt(v); slices=`<path d="M${cx},${cy} L${cx},${cy-r} A${r},${r} 0 ${v>.5?1:0} 1 ${x1},${y1} Z" fill="${C_OK}" stroke="#fff" stroke-width="2"/><path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${v>.5?0:1} 1 ${cx},${cy-r} Z" fill="${C_NO}" stroke="#fff" stroke-width="2"/>`}
+  const lab=(a,val)=>{if(val<0.0001)return"";const [x,y]=[cx+r*.6*Math.sin(a*2*Math.PI),cy-r*.6*Math.cos(a*2*Math.PI)];return `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="${w/26}" font-weight="700" fill="#fff">${(val*100).toFixed(2).replace(".",",")}%</text>`};
+  const fs=w/24;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="chart" style="font-family:${FONT}"><rect width="${w}" height="${h}" fill="#fff"/><text x="${cx}" y="${fs*1.6}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#222" font-family="${FONT}">${esc(titulo)}</text>${slices}<g font-family="${FONT}">${pct===null?"":lab(v/2,v)+lab(v+(1-v)/2,1-v)}</g>
+  <g font-size="${fs*.8}" fill="#333" font-family="${FONT}"><rect x="${cx-w*.3}" y="${h-fs*1.4}" width="${fs*.7}" height="${fs*.7}" fill="${C_OK}"/><text x="${cx-w*.3+fs}" y="${h-fs*.8}">Cumple</text><rect x="${cx+w*.05}" y="${h-fs*1.4}" width="${fs*.7}" height="${fs*.7}" fill="${C_NO}"/><text x="${cx+w*.05+fs}" y="${h-fs*.8}">No cumple</text></g></svg>`;
+}
+function barSVG(secs){
+  const W=640,H=330,L=48,B=262,T=46,gw=(W-L-12)/Math.max(secs.length,1),bw=Math.min(40,gw/3.2);
+  const y=v=>B-(B-T)*v/100;
+  let g=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="chart" style="font-family:${FONT}"><rect width="${W}" height="${H}" fill="#fff"/><text x="${W/2}" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#222" font-family="${FONT}">CHECKLIST DE CONTROL EFECTIVO</text><g font-family="${FONT}">`;
+  for(let v=0;v<=100;v+=20){g+=`<line x1="${L}" x2="${W-12}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e3e3"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#555">${v}%</text>`}
+  secs.forEach((s,i)=>{const cx=L+gw*i+gw/2, ok=s.pct===null?0:s.pct, no=s.pct===null?0:100-s.pct;
+    [[ok,C_OK,-1,"Cumple"],[no,C_NO,1,"No cumple"]].forEach(([v,c,dir,lb])=>{const x=cx+dir*(bw*.6)-bw/2;
+      g+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${B-y(v)}" fill="${c}"/><text x="${x+bw/2}" y="${y(v)-5}" text-anchor="middle" font-size="11" fill="#333">${v.toFixed(2).replace(".",",")}%</text>`});
+    g+=`<text x="${cx}" y="${B+20}" text-anchor="middle" font-size="11" font-weight="700" fill="#333">${esc(corto(s.titulo).toUpperCase())}</text>`});
+  return g+`<line x1="${L}" x2="${W-12}" y1="${B}" y2="${B}" stroke="#999"/><g font-size="12" fill="#333"><rect x="${W/2-90}" y="${H-24}" width="11" height="11" fill="${C_OK}"/><text x="${W/2-74}" y="${H-14}">Cumple</text><rect x="${W/2+14}" y="${H-24}" width="11" height="11" fill="${C_NO}"/><text x="${W/2+30}" y="${H-14}">No cumple</text></g></g></svg>`;
+}
+async function descargarPNG(id,name){
+  const svg=document.querySelector(`#${id} svg`); if(!svg)return;
+  const dl=await window.claude?.use?.("downloads").catch(()=>null);
+  if(!dl) return toast("La descarga no está disponible aquí. Puedes tomar captura del gráfico.");
+  const vb=svg.viewBox.baseVal, sc=3, xml=new XMLSerializer().serializeToString(svg);
+  const img=new Image(); img.onload=()=>{const cv=document.createElement("canvas"); cv.width=vb.width*sc; cv.height=vb.height*sc; const ctx=cv.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,cv.width,cv.height); ctx.drawImage(img,0,0,cv.width,cv.height);
+    cv.toBlob(b=>{dl.save({filename:name.replace(/[^\w\-]+/g,"_")+".png",data:b}).then(()=>toast("Gráfico descargado")).catch(e=>{if(e&&e.code!=="declined")toast("No se pudo descargar el gráfico.")})},"image/png")};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml);
+}
+
+/* ---------- Vista: acta ---------- */
+function vActa(){
+  const c=DB.checklists.find(x=>x.id===CUR); if(!c) return "";
+  const k=calc(c), pl=c.plantilla, cb=c.cab;
+  let h=`<div class="row noprint" style="margin-bottom:14px"><button class="btn ghost" data-go="historial">‹ Checklists</button><div class="spacer"></div><button class="btn" data-act="verdetalle">Ver checklist</button><button class="btn primary" data-act="imprimir">Imprimir acta</button></div>
+  <article class="acta">
+   <div class="hdr"><div class="logo">RFE</div><div class="ttl">${esc(pl.nombre)}<br><span style="font-weight:500;font-size:12px">Auditoría Interna · Operativa</span></div><div><span><b>Código:</b> ${esc(pl.codigo)}</span><span><b>Versión:</b> ${esc(pl.version)}</span><span><b>Fecha de emisión:</b> ${fmtF(pl.fechaEmision)}</span></div></div>
+   <h3>1. Datos generales</h3>
+   <div class="kv"><div><span>Punto de venta:</span> <b>${esc(cb.pdv)}</b></div><div><span>Unidad de negocio:</span> ${esc(cb.unidad)}</div><div><span>Fecha:</span> ${fmtF(cb.fecha)} (${esc(cb.mes)})</div><div><span>Provincia:</span> ${esc(cb.provincia)}</div><div><span>Ciudad:</span> ${esc(cb.ciudad)}</div><div><span>Asignación:</span> ${esc(cb.asignacion||"—")}</div><div><span>Auditor:</span> ${esc(cb.auditor)}</div><div><span>Administrador PDV:</span> ${esc(cb.admin)}</div><div><span>Cierre:</span> ${fmtFH(c.cerrado)}</div></div>
+   <h3>2. Resumen de cumplimiento</h3>
+   <table class="res"><thead><tr><th>Sección</th><th class="c">Puntos</th><th class="c">Sí</th><th class="c">No</th><th style="text-align:right">Cumple</th><th style="text-align:right">No cumple</th></tr></thead><tbody>
+   ${k.secs.map(s=>`<tr><td>${esc(s.titulo)}</td><td class="c">${s.total}</td><td class="c">${s.si}</td><td class="c">${s.no}</td><td class="p">${p2(s.pct)}</td><td class="p">${s.pct===null?"—":p2(100-s.pct)}</td></tr>`).join("")}
+   <tr><th>Total general</th><th class="c">${k.total}</th><th class="c">${k.si}</th><th class="c">${k.no}</th><th style="text-align:right">${p2(k.pct)}</th><th style="text-align:right">${k.pct===null?"—":p2(100-k.pct)}</th></tr></tbody></table>
+   <p style="font-size:11px;color:#555;margin:4px 0 0">Cálculo: puntos que cumplen ÷ total de puntos revisados (${k.total}), según la regla del checklist.</p>
+   <h3>3. Estadísticas para el informe de auditoría parcial</h3>
+   <div class="graf">
+    <figure><figcaption><b>Gráfico 1:</b> Cumplimiento de PDV</figcaption><div id="g1">${pieSVG(k.pct,"CUMPLIMIENTO CHECKLIST ("+p2(k.pct)+")",360)}</div><button class="btn sm noprint" data-png="g1" data-name="Grafico1_Cumplimiento_PDV_${esc(cb.pdv)}">Descargar PNG</button></figure>
+    <figure><figcaption><b>Gráfico 2:</b> Cumplimiento de Efectivo en Control de Efectivo</figcaption><div id="g2">${barSVG(k.secs)}</div><button class="btn sm noprint" data-png="g2" data-name="Grafico2_Control_Efectivo_${esc(cb.pdv)}">Descargar PNG</button></figure>
+   </div>
+   <div class="minis">${k.secs.map((s,i)=>`<figure><div id="gs${i}">${pieSVG(s.pct,corto(s.titulo).toUpperCase()+" (%)",220)}</div><button class="btn sm noprint" data-png="gs${i}" data-name="Grafico_${esc(s.titulo.replace(/\s+/g,"_"))}_${esc(cb.pdv)}">PNG</button></figure>`).join("")}</div>
+   <h3>4. Hallazgos para el informe (no conformidades encontradas en el PDV)</h3>
+   ${k.hallazgos.length?`<ul class="hz-list">${k.hallazgos.map(x=>`<li>${esc(x.h||x.texto)}${x.critico?' <span class="crit">(punto crítico)</span>':""} <span style="color:#666">— ${esc(x.sec)}, punto ${x.n}</span></li>`).join("")}</ul>`:`<p>Sin no conformidades en el checklist.</p>`}`;
+  if(k.criticos.length) h+=`<h3>5. Puntos críticos incumplidos</h3><table><thead><tr><th>Sección</th><th class="c">N.°</th><th>Punto de revisión</th><th>Hallazgo</th></tr></thead><tbody>${k.criticos.map(x=>`<tr><td>${esc(x.sec)}</td><td class="c">${x.n}</td><td class="crit">${esc(x.texto)}</td><td>${esc(x.h)}</td></tr>`).join("")}</tbody></table>`;
+  let n=k.criticos.length?6:5;
+  h+=`<h3>${n}. Detalle por sección</h3>`;
+  pl.secciones.forEach(s=>{const items=s.items.filter(i=>i.activo); if(!items.length)return; const ks=k.secs.find(x=>x.id===s.id);
+    h+=`<table style="margin-bottom:10px"><thead><tr><th class="c">N.°</th><th>${esc(s.titulo)} · ${p2(ks.pct)}</th><th class="c">Sí</th><th class="c">No</th><th>Hallazgo relevante</th></tr></thead><tbody>`;
+    items.forEach((it,ix)=>{const a=c.resp[it.id]||{}; h+=`<tr><td class="c">${ix+1}</td><td>${esc(it.texto)}${it.critico?" <b>(crítico)</b>":""}</td><td class="c">${a.r==="SI"?"X":""}</td><td class="c">${a.r==="NO"?"X":""}</td><td>${esc(a.h||"")}</td></tr>`});
+    h+=`</tbody></table>${c.obs[s.id]?`<p style="margin:0 0 12px"><b>Observaciones:</b> ${esc(c.obs[s.id])}</p>`:""}`;
+  });
+  h+=`<div class="firmas"><div>${c.firmas.auditor?`<img alt="Firma del auditor" src="${c.firmas.auditor}">`:'<div style="height:80px"></div>'}<div class="ln">${esc(cb.auditor)}</div>Auditor responsable</div><div>${c.firmas.admin?`<img alt="Firma del administrador" src="${c.firmas.admin}">`:'<div style="height:80px"></div>'}<div class="ln">${esc(cb.admin||" ")}</div>Administrador del punto de venta</div></div></article>`;
+  return h;
+}
+
+/* ---------- Vista: plantilla (coordinadora / líder) ---------- */
+function vPlantilla(){
+  if(!puedeEditarPlantilla()) return `<div class="card empty">Solo la coordinadora o el líder de auditoría pueden editar la plantilla.</div>`;
+  const p=ED, enCurso=DB.checklists.filter(c=>c.estado!=="cerrado").length;
+  let h=`<div class="row"><div><h1>Plantilla del checklist</h1><p class="sub">Los cambios aplican a los checklists nuevos. Los ${enCurso} checklist${enCurso===1?"":"s"} en curso y los cerrados conservan la versión con la que se crearon.</p></div></div>
+  <div class="card pad" style="margin-bottom:16px"><div class="grid">
+   <label class="f">Nombre del formato<input data-ed="nombre" value="${esc(p.nombre)}"></label>
+   <label class="f">Código<input data-ed="codigo" value="${esc(p.codigo)}"></label>
+   <label class="f">Versión vigente<input value="${esc(DB.plantilla.version)}" readonly></label>
+   <label class="f">Fecha de emisión<input data-ed="fechaEmision" type="date" value="${esc(p.fechaEmision)}"></label>
+  </div></div>`;
+  p.secciones.forEach((s,si)=>{
+    h+=`<section class="card sec ed-sec"><div class="sec-h"><input data-sect="${si}" value="${esc(s.titulo)}" aria-label="Título de la sección ${si+1}">
+      <button class="btn ghost sm" data-smv="${si}" data-d="-1" ${si===0?"disabled":""} aria-label="Subir sección">↑</button><button class="btn ghost sm" data-smv="${si}" data-d="1" ${si===p.secciones.length-1?"disabled":""} aria-label="Bajar sección">↓</button><button class="btn ghost sm" data-sdel="${si}" style="color:var(--bad)">Eliminar sección</button></div>`;
+    s.items.forEach((it,ii)=>{
+      h+=`<div class="ed-item ${it.activo?"":"off"}"><span class="n" style="padding-top:8px;color:var(--ink-3);font-weight:700">${ii+1}</span><textarea data-it="${si}:${ii}" rows="2" aria-label="Texto del punto ${ii+1}">${esc(it.texto)}</textarea>
+      <div class="ed-tools"><label class="chk"><input type="checkbox" data-crit="${si}:${ii}" ${it.critico?"checked":""}>Crítico</label><label class="chk"><input type="checkbox" data-act-it="${si}:${ii}" ${it.activo?"checked":""}>Activo</label>
+      <button class="btn ghost sm" data-imv="${si}:${ii}" data-d="-1" ${ii===0?"disabled":""} aria-label="Subir punto">↑</button><button class="btn ghost sm" data-imv="${si}:${ii}" data-d="1" ${ii===s.items.length-1?"disabled":""} aria-label="Bajar punto">↓</button><button class="btn ghost sm" data-idel="${si}:${ii}" style="color:var(--bad)" aria-label="Eliminar punto">Quitar</button></div></div>`;
+    });
+    h+=`<div class="obs"><button class="btn sm" data-iadd="${si}">Agregar punto de revisión</button></div></section>`;
+  });
+  h+=`<div class="row" style="margin-bottom:22px"><button class="btn" data-act="addsec">Agregar sección</button><div class="spacer"></div><button class="btn ghost" data-act="descartar">Descartar cambios</button><button class="btn primary" data-act="publicar">Guardar nueva versión</button></div>
+  <div class="card pad"><h2 style="margin-bottom:8px">Historial de cambios</h2><ul class="log">${[...DB.plantilla.log].reverse().map(l=>`<li><b>${fmtFH(l.fecha)}</b> · ${esc(l.rol)}${l.version?` · v${esc(l.version)}`:""} — ${esc(l.accion)}</li>`).join("")}</ul></div>`;
+  return h;
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,tr[data-open]"); if(!t)return;
+  const d=t.dataset;
+  if(d.go) return go(d.go);
+  if(d.open){const c=DB.checklists.find(x=>x.id===d.open); return go(c.estado==="cerrado"?"acta":"llenar",c.id)}
+  if(d.ans){const c=cur(); if(!c)return; const a=c.resp[d.ans]||(c.resp[d.ans]={r:"",h:""}); a.r=a.r===d.v?"":d.v; save();
+    const row=document.getElementById("it-"+d.ans); row.classList.remove("miss");
+    row.querySelectorAll("[data-ans]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===a.r));
+    const box=row.querySelector("[data-hzbox]"); box.hidden=!(a.r==="NO"||a.h); box.classList.toggle("opt",a.r!=="NO"); box.querySelector("label").textContent=a.r==="NO"?"Hallazgo relevante (obligatorio)":"Nota";
+    if(a.r==="NO"&&!a.h) setTimeout(()=>box.querySelector("textarea").focus(),0);
+    return refreshScore(c);}
+  if(d.png) return descargarPNG(d.png,d.name);
+  if(d.clear){const c=cur(); delete c.firmas[d.clear]; save(); const cv=document.querySelector(`canvas[data-sig="${d.clear}"]`); const r=cv.getBoundingClientRect(); const ctx=cv.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,r.width,r.height); return}
+  /* editor */
+  if(d.iadd!==undefined){ED.secciones[+d.iadd].items.push(I("")); render(); const tas=document.querySelectorAll(`[data-it^="${d.iadd}:"]`); tas[tas.length-1]?.focus(); return}
+  if(d.idel){const [s,i]=d.idel.split(":").map(Number); ED.secciones[s].items.splice(i,1); return render()}
+  if(d.imv){const [s,i]=d.imv.split(":").map(Number),j=i+(+d.d),arr=ED.secciones[s].items; [arr[i],arr[j]]=[arr[j],arr[i]]; return render()}
+  if(d.smv!==undefined){const i=+d.smv,j=i+(+d.d),arr=ED.secciones; [arr[i],arr[j]]=[arr[j],arr[i]]; return render()}
+  if(d.sdel!==undefined){const s=ED.secciones[+d.sdel]; return confirmar(`Eliminar la sección “${esc(s.titulo)}”`,`Se quitará con sus ${s.items.length} puntos de revisión. Los checklists existentes no cambian.`,"Eliminar sección",()=>{ED.secciones.splice(+d.sdel,1);render()})}
+  const act=d.act; if(!act)return;
+  const c=cur();
+  if(act==="nuevo") return nuevo();
+  if(act==="guardar"){save(); return toast("Avance guardado")}
+  if(act==="borrar") return confirmar("Eliminar borrador","Se borrarán las respuestas registradas en este checklist.","Eliminar",()=>{DB.checklists=DB.checklists.filter(x=>x.id!==c.id);save();go("historial");toast("Borrador eliminado")});
+  if(act==="cerrar"){const errs=validar(c); const v=document.getElementById("val");
+    document.querySelectorAll(".item").forEach(r=>{const id=r.id.slice(3); if(!(c.resp[id]&&c.resp[id].r))r.classList.add("miss")});
+    if(errs.length){v.innerHTML=`<div class="alert"><b>Antes de cerrar, completa lo siguiente:</b><ul>${errs.map(x=>`<li>${x}</li>`).join("")}</ul></div>`; v.scrollIntoView({block:"center"}); return}
+    return confirmar("Cerrar checklist","Una vez cerrado, el checklist queda en solo lectura y se genera el acta para firma e impresión.","Cerrar y generar acta",()=>{c.estado="cerrado";c.cerrado=new Date().toISOString();save();go("acta",c.id);toast("Checklist cerrado")});}
+  if(act==="veracta") return go("acta",c.id);
+  if(act==="verdetalle") return go("llenar",c.id);
+  if(act==="imprimir") return window.print();
+  if(act==="exportar") return exportar();
+  if(act==="addsec"){ED.secciones.push({id:uid(),titulo:"Nueva sección",items:[I("")]}); render(); const ins=document.querySelectorAll("[data-sect]"); ins[ins.length-1].select(); return}
+  if(act==="descartar"){ED=JSON.parse(JSON.stringify(DB.plantilla)); render(); return toast("Cambios descartados")}
+  if(act==="publicar") return publicar();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr[data-open]"))e.target.click()});
+document.addEventListener("input",e=>{
+  const t=e.target,d=t.dataset,c=cur();
+  if(d.cab&&c){c.cab[d.cab]=t.value; if(d.cab==="fecha"&&t.value){c.cab.mes=MESES[+t.value.slice(5,7)-1]; const m=document.querySelector('[data-cab="mes"]'); if(m)m.value=c.cab.mes} save(); return}
+  if(d.hz&&c){const a=c.resp[d.hz]||(c.resp[d.hz]={r:"",h:""}); a.h=t.value; save(); return}
+  if(d.obs&&c){c.obs[d.obs]=t.value; save(); return}
+  if(d.ed){ED[d.ed]=t.value; return}
+  if(d.sect!==undefined){ED.secciones[+d.sect].titulo=t.value; return}
+  if(d.it){const [s,i]=d.it.split(":").map(Number); ED.secciones[s].items[i].texto=t.value; return}
+});
+document.addEventListener("change",e=>{
+  const d=e.target.dataset;
+  if(d.crit){const [s,i]=d.crit.split(":").map(Number); ED.secciones[s].items[i].critico=e.target.checked}
+  if(d.actIt){const [s,i]=d.actIt.split(":").map(Number); ED.secciones[s].items[i].activo=e.target.checked; e.target.closest(".ed-item").classList.toggle("off",!e.target.checked)}
+  if(d.cab==="unidad"){const c=cur(); c.cab.unidad=e.target.value; save()}
+});
+document.getElementById("role").addEventListener("change",e=>{ROLE=e.target.value; try{localStorage.setItem(KEY+"-rol",ROLE)}catch(x){} if(VIEW==="plantilla"&&!puedeEditarPlantilla())VIEW="historial"; if(VIEW==="plantilla")ED=JSON.parse(JSON.stringify(DB.plantilla)); render()});
+
+const cur=()=>DB.checklists.find(x=>x.id===CUR);
+function nuevo(){
+  const snap=JSON.parse(JSON.stringify(DB.plantilla)); delete snap.log;
+  const f=hoy();
+  const c={id:uid(),estado:"borrador",cab:{pdv:"",unidad:UNIDADES[0],provincia:"",ciudad:"",fecha:f,mes:MESES[+f.slice(5,7)-1],auditor:nombreRol(),admin:"",asignacion:""},plantilla:snap,resp:{},obs:{},firmas:{},creado:new Date().toISOString()};
+  DB.checklists.push(c); save(); go("llenar",c.id);
+}
+function publicar(){
+  const p=ED, errs=[];
+  if(!p.secciones.length)errs.push("La plantilla necesita al menos una sección.");
+  p.secciones.forEach((s,i)=>{if(!s.titulo.trim())errs.push(`La sección ${i+1} no tiene título.`); if(!s.items.some(x=>x.activo&&x.texto.trim()))errs.push(`La sección “${s.titulo||i+1}” no tiene puntos activos con texto.`)});
+  if(errs.length) return modal(`<h2>Revisa la plantilla</h2><ul>${errs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="row"><div class="spacer"></div><button class="btn primary" data-close>Entendido</button></div>`);
+  const [ma,mi]=String(DB.plantilla.version).split(".").map(n=>+n||0), nv=`${ma}.${mi+1}`;
+  modal(`<h2>Guardar versión ${nv}</h2><p class="sub" style="margin-bottom:10px">Describe el cambio para dejar trazabilidad en el historial.</p><textarea class="t" id="motivo" rows="3" placeholder="Ej. Se agrega la sección Arqueo de tarjetas de regalo"></textarea><div class="row" style="margin-top:12px"><div class="spacer"></div><button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="okPub">Guardar versión ${nv}</button></div>`);
+  document.getElementById("okPub").onclick=()=>{const m=document.getElementById("motivo").value.trim(); if(!m){document.getElementById("motivo").focus();return}
+    p.secciones.forEach(s=>s.items=s.items.filter(i=>i.texto.trim()));
+    const log=DB.plantilla.log; DB.plantilla={...JSON.parse(JSON.stringify(p)),version:nv,log:[...log,{fecha:new Date().toISOString(),rol:`${ROLES[ROLE]} (${nombreRol()})`,version:nv,accion:m}]};
+    save(); closeModal(); ED=JSON.parse(JSON.stringify(DB.plantilla)); render(); toast(`Versión ${nv} guardada`)};
+}
+function exportar(){
+  const data={formato:DB.plantilla.codigo,version_plantilla:DB.plantilla.version,generado:new Date().toISOString(),checklists:DB.checklists.map(c=>{const k=calc(c);return{id:c.id,asignacion:c.cab.asignacion||null,estado:c.estado,pdv:c.cab.pdv,unidad:c.cab.unidad,fecha:c.cab.fecha,auditor:c.cab.auditor,administrador:c.cab.admin,version:c.plantilla.version,cumplimiento:k.pct===null?null:+k.pct.toFixed(2),secciones:k.secs.map(s=>({seccion:s.titulo,si:s.si,no:s.no,na:s.na,cumplimiento:s.pct===null?null:+s.pct.toFixed(2)})),criticos_incumplidos:k.criticos.map(x=>({seccion:x.sec,punto:x.texto,hallazgo:x.h}))}})};
+  modal(`<h2>Datos para integración</h2><p class="sub" style="margin-bottom:10px">Estructura que recibiría el sistema de asignación y seguimiento de auditorías. Copia el contenido si necesitas probarlo.</p><textarea class="t" rows="14" readonly style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">${esc(JSON.stringify(data,null,2))}</textarea><div class="row" style="margin-top:12px"><div class="spacer"></div><button class="btn primary" data-close>Cerrar</button></div>`);
+}
+
+/* Modal y avisos */
+const dlg=document.getElementById("dlg");
+function modal(html){document.getElementById("dlgBody").innerHTML=html; if(typeof dlg.showModal==="function")dlg.showModal(); else dlg.setAttribute("open","")}
+function closeModal(){if(dlg.close)dlg.close(); else dlg.removeAttribute("open")}
+dlg.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeModal()});
+function confirmar(t,txt,btn,fn){modal(`<h2>${t}</h2><p class="sub" style="margin:6px 0 14px">${txt}</p><div class="row"><div class="spacer"></div><button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="okC">${btn}</button></div>`); document.getElementById("okC").onclick=()=>{closeModal();fn()}}
+let tt; function toast(m){const el=document.getElementById("toast"); el.textContent=m; el.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("on"),2400)}
+
+load(); document.getElementById("role").value=ROLE; render();
+})();
+</script>
+</body>
+</html>

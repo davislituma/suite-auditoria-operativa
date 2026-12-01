@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Actas de descargo · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F4EF;--card:#fff;--ink:#1F2421;--ink2:#5C6660;--line:#E3DED3;--acc:#0F766E;--acc-s:#E0F2EF;--warn:#B45309;--warn-s:#FEF3C7;--bad:#B42318;--bad-s:#FDECEA;--ok:#15803D;--ok-s:#E7F6EC;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141714;--card:#1C201D;--ink:#ECEFEA;--ink2:#A6B0A9;--line:#2F3530;--acc:#5EC8BB;--acc-s:#173431;--warn:#F2B356;--warn-s:#3A2D14;--bad:#F2897E;--bad-s:#3B1D1A;--ok:#7BD69A;--ok-s:#17311F;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:20px}
+header small{color:var(--ink2);display:block;font-size:13px}
+.reloj{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2)}
+main{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--line);font-size:12px;margin-left:4px;color:var(--ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.panel h2{font-size:16px;margin:0 0 10px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label.campo{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{width:100%;min-height:120px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#0B1513}}
+.btn.peq{padding:5px 10px;font-size:13px}
+.btn.bad{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabla-wrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink2);z-index:1}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--acc-s)}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:var(--acc-s)}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+.b-ok{background:var(--ok-s);color:var(--ok)}.b-warn{background:var(--warn-s);color:var(--warn)}.b-bad{background:var(--bad-s);color:var(--bad)}.b-acc{background:var(--acc-s);color:var(--acc)}
+.resumen-sel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0}
+.paso{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.paso b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px}
+.radios{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0}
+.aviso{border-radius:10px;padding:10px 14px;font-size:14px;margin:10px 0}
+.aviso.info{background:var(--acc-s)}.aviso.warn{background:var(--warn-s)}.aviso.bad{background:var(--bad-s)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi span{display:block;font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.03em}
+.kpi strong{font-size:24px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.muted{color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.chk-list{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.chk-list label{display:flex;gap:8px;padding:5px 0;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--acc-s);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px}
+.chip button{border:0;background:none;color:var(--ink2);cursor:pointer;font-size:15px;line-height:1}
+.dlg-fondo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.dlg-fondo.on{display:flex}
+.dlg{background:var(--card);border-radius:14px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px}
+.dlg.ancho{max-width:900px}
+.dlg h3{margin:0 0 10px}
+.dlg .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+/* Acta imprimible: siempre papel blanco */
+.acta{background:#fff;color:#111;font-family:Georgia,"Times New Roman",serif;padding:34px 40px;border:1px solid #ddd;font-size:13.5px}
+.acta h4{text-align:center;margin:0 0 4px;font-size:15px}
+.acta .emp{text-align:center;font-family:"IBM Plex Sans",sans-serif;font-size:12px;letter-spacing:.08em;color:#444;margin-bottom:16px}
+.acta table{font-size:12px;margin:10px 0 14px}
+.acta th{position:static;background:#EEF3F1;color:#222;text-transform:none;letter-spacing:0}
+.acta th,.acta td{border:1px solid #bbb;white-space:normal}
+.acta .firmas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px;text-align:center}
+.acta .firmas div{border-top:1px solid #333;padding-top:6px;font-size:12px}
+.acta .meta{font-family:"IBM Plex Sans",sans-serif;font-size:11px;color:#666;margin-top:20px;border-top:1px dashed #bbb;padding-top:6px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media print{body *{visibility:hidden}#actaImprimir,#actaImprimir *{visibility:visible}#actaImprimir{position:absolute;left:0;top:0;width:100%}.dlg-fondo{background:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Actas de descargo administrativo</h1>
+    <small>Demo con datos ficticios · Red Farmacéutica Ejemplo S.A.</small>
+  </div>
+  <div class="reloj">
+    <span>Reloj de la demo: <strong id="reloj"></strong></span>
+    <button class="btn peq" id="btnAdelantar" title="Simula que pasa un día para ver cómo se bloquean los ajustes">+1 día</button>
+    <button class="btn peq" id="btnReloj">Hora real</button>
+    <button class="btn peq" id="btnReset">Restablecer demo</button>
+  </div>
+</header>
+<main>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="pend" aria-selected="true">Pendientes <span class="cnt" id="cPend"></span></button>
+    <button role="tab" data-tab="bloq">Bloqueadas <span class="cnt" id="cBloq"></span></button>
+    <button role="tab" data-tab="gen">Actas generadas <span class="cnt" id="cGen"></span></button>
+    <button role="tab" data-tab="sup">Supervisión</button>
+    <button role="tab" data-tab="conf">Configuración</button>
+  </nav>
+
+  <!-- PENDIENTES -->
+  <section data-panel="pend">
+    <div class="panel">
+      <div class="fila">
+        <label class="campo">Desde<input type="date" id="fDesde"></label>
+        <label class="campo">Hasta<input type="date" id="fHasta"></label>
+        <button class="btn peq" id="btnHoy">Hoy</button>
+        <button class="btn peq" id="btnTodo">Últimos 10 días</button>
+        <label class="campo" style="flex:1;min-width:200px">Buscar referencia o PDV<input type="search" id="fBuscar" placeholder="Ej. AJ-26-0412 o AL104"></label>
+      </div>
+      <p class="muted" style="margin:10px 0 0;font-size:13px">Cada ajuste debe tener su acta antes de las <strong id="txtHoraLimite"></strong> del siguiente día hábil (sin fines de semana ni feriados). Después se bloquea y solo se desbloquea con aprobación del supervisor.</p>
+    </div>
+    <div class="panel">
+      <div class="paso"><b>1</b><strong>Selecciona los ajustes</strong></div>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th><input type="checkbox" id="chkTodos" aria-label="Seleccionar todos"></th><th>Referencia</th><th>PDV</th><th>Responsable</th><th>Motivo</th><th>Fecha</th><th class="num">Productos</th><th class="num">Total</th><th>Plazo</th><th></th></tr></thead>
+        <tbody id="tbPend"></tbody>
+      </table></div>
+      <div class="resumen-sel">
+        <span id="txtSel"></span>
+        <span class="fila">
+          <button class="btn peq" id="btnResp" disabled title="Disponible con un solo ajuste seleccionado">Cambiar o asignar responsable</button>
+          <button class="btn peq" id="btnLimpiar">Limpiar selección</button>
+        </span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="paso"><b>2</b><strong>Agrupa y genera</strong></div>
+      <div class="radios">
+        <label><input type="radio" name="agr" value="pdv" checked> Una acta por PDV</label>
+        <label><input type="radio" name="agr" value="ref"> Una acta por PDV + referencia + motivo</label>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="chkFirma"> Firmar digitalmente (certificado .p12 + clave)</label>
+      <div class="fila" id="boxFirma" hidden style="margin-top:8px">
+        <label class="campo">Certificado<input type="file" accept=".p12,.pfx" id="fP12"></label>
+        <label class="campo">Clave<input type="password" id="fClave" autocomplete="off"></label>
+        <span class="muted" style="font-size:13px">En la demo la firma se simula y el archivo no se lee. En producción se firma el PDF en el servidor y ni el certificado ni la clave se guardan.</span>
+      </div>
+      <div style="margin-top:12px"><button class="btn pri" id="btnGenerar" disabled>Generar actas</button></div>
+      <div id="resultado"></div>
+    </div>
+  </section>
+
+  <!-- BLOQUEADAS -->
+  <section data-panel="bloq" hidden>
+    <div class="panel">
+      <h2>Ajustes bloqueados</h2>
+      <p class="muted" style="margin-top:0">Pasó el plazo sin acta. Pide el desbloqueo con un motivo; el supervisor lo aprueba o rechaza en la pestaña Supervisión. Si lo rechaza, puedes volver a pedirlo.</p>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th>Referencia</th><th>PDV</th><th>Motivo</th><th>Fecha del ajuste</th><th>Fecha límite</th><th class="num">Total</th><th>Solicitud</th><th></th></tr></thead>
+        <tbody id="tbBloq"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- GENERADAS -->
+  <section data-panel="gen" hidden>
+    <div class="panel">
+      <h2>Actas generadas</h2>
+      <p class="muted" style="margin-top:0">El documento queda disponible 1 día; después se elimina del servidor (el registro se conserva).</p>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th>N.º de acta</th><th>PDV</th><th>Referencias</th><th class="num">Productos</th><th class="num">Total</th><th>Firma</th><th>Generada</th><th>Documento</th></tr></thead>
+        <tbody id="tbGen"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- SUPERVISIÓN -->
+  <section data-panel="sup" hidden>
+    <div class="kpis" id="kpisSup"></div>
+    <div class="panel">
+      <h2>Solicitudes de desbloqueo</h2>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th>Referencia</th><th>PDV</th><th>Auditor</th><th>Motivo de la solicitud</th><th>Pedida</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="tbSol"></tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <h2>Pendientes por auditor</h2>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th>Auditor</th><th class="num">Pendientes</th><th class="num">Bloqueados</th><th class="num">Actas generadas</th><th class="num">Monto pendiente</th></tr></thead>
+        <tbody id="tbAud"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- CONFIGURACIÓN -->
+  <section data-panel="conf" hidden>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Motivos que generan acta</h2>
+        <p class="muted" style="margin-top:0;font-size:13px">Solo los ajustes con un motivo habilitado aparecen en Pendientes. Los cambios quedan en borrador hasta guardar.</p>
+        <input type="search" id="buscMotivo" placeholder="Buscar motivo…" style="width:100%;margin-bottom:8px">
+        <div class="chk-list" id="listaMotivos"></div>
+        <div class="fila" style="justify-content:space-between;margin-top:10px">
+          <span class="muted" id="txtMotivos"></span>
+          <span class="fila"><button class="btn peq" id="btnMotDescartar">Descartar</button><button class="btn pri peq" id="btnMotGuardar">Guardar</button></span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Plazo y feriados</h2>
+        <div class="fila">
+          <label class="campo">Hora límite del día hábil siguiente<input type="time" id="cfgHora"></label>
+        </div>
+        <div class="fila" style="margin-top:10px">
+          <label class="campo">Nuevo feriado<input type="date" id="cfgFeriado"></label>
+          <button class="btn peq" id="btnAddFeriado">Agregar</button>
+        </div>
+        <div class="chips" id="chipsFeriados"></div>
+        <p class="muted" style="font-size:13px">Ejemplo con la configuración actual: un ajuste de <strong id="ejPlazoDe"></strong> vence el <strong id="ejPlazoA"></strong>.</p>
+      </div>
+      <div class="panel">
+        <h2>Destinatarios de alertas de desbloqueo</h2>
+        <p class="muted" style="margin-top:0;font-size:13px">Puedes poner varios correos separados por «;».</p>
+        <label class="campo">Coordinación (principal)<input id="cfgCoord" placeholder="coordinacion@ejemplo.com"></label>
+        <label class="campo" style="margin-top:8px">Analista (copia)<input id="cfgAnal"></label>
+        <label class="campo" style="margin-top:8px">Liderazgo (copia)<input id="cfgLider"></label>
+        <div class="err" id="errCorreos"></div>
+      </div>
+      <div class="panel">
+        <h2>Recordatorio diario de pendientes</h2>
+        <label class="campo">Hora de envío<input type="time" id="cfgHoraRec"></label>
+        <label class="campo" style="margin-top:8px">Mensaje (usa {Auditor} y {Ajustes})<textarea id="cfgPlantilla"></textarea></label>
+        <details style="margin-top:8px"><summary>Vista previa para un auditor</summary><pre id="prevRec" style="white-space:pre-wrap;font-size:13px;background:var(--bg);padding:10px;border-radius:8px"></pre></details>
+      </div>
+    </div>
+    <div class="fila" style="justify-content:flex-end"><button class="btn pri" id="btnGuardarCfg">Guardar configuración</button></div>
+  </section>
+</main>
+
+<!-- Diálogos -->
+<div class="dlg-fondo" id="dlgResp"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tResp">
+  <h3 id="tResp">Responsable del PDV</h3>
+  <p class="muted" id="txtRespPdv" style="margin-top:0"></p>
+  <div class="radios">
+    <label><input type="radio" name="tipoResp" value="admin" checked> Administrador (queda guardado para el PDV)</label>
+    <label><input type="radio" name="tipoResp" value="enc"> Encargado (solo para esta acta)</label>
+  </div>
+  <label class="campo">Nombre completo<input id="respNombre"></label>
+  <div class="err" id="errResp"></div>
+  <div class="pie"><button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="btnRespOk">Guardar</button></div>
+</div></div>
+
+<div class="dlg-fondo" id="dlgMotivo"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="tMot">
+  <h3 id="tMot"></h3>
+  <p class="muted" id="txtMot" style="margin-top:0"></p>
+  <label class="campo">Motivo (obligatorio)<textarea id="motTexto" style="min-height:80px"></textarea></label>
+  <div class="err" id="errMot"></div>
+  <div class="pie"><button class="btn" data-cerrar>Cancelar</button><button class="btn pri" id="btnMotOk">Enviar</button></div>
+</div></div>
+
+<div class="dlg-fondo" id="dlgActa"><div class="dlg ancho" role="dialog" aria-modal="true" aria-label="Vista del acta">
+  <div id="actaImprimir"></div>
+  <div class="pie"><button class="btn" data-cerrar>Cerrar</button><button class="btn pri" id="btnImprimir">Imprimir / PDF</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ═════════ Utilidades ═════════ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt$=n=>'$'+Number(n).toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fFecha=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+const fFH=d=>fFecha(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const guardar=(k,v)=>{try{localStorage.setItem('demoActas.'+k,JSON.stringify(v))}catch(e){}};
+const leer=(k,d)=>{try{const v=localStorage.getItem('demoActas.'+k);return v?JSON.parse(v):d}catch(e){return d}};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* ═════════ Reloj simulado ═════════ */
+let desfase=leer('desfase',0);
+const ahora=()=>new Date(Date.now()+desfase);
+function pintarReloj(){$('#reloj').textContent=fFH(ahora())+(desfase?' (simulado)':'')}
+
+/* ═════════ Datos ficticios ═════════ */
+const NOMBRES=['Lucía','Mateo','Valeria','Tomás','Renata','Bruno','Camila','Joaquín','Ximena','Gael','Antonia','Emilio','Paulina','Ramiro','Noelia','Fabián','Abril','Simón'];
+const APELL=['Arriaga','Belmonte','Calatrava','Echenique','Garmendia','Iturbe','Lizarazu','Murguía','Olaizola','Recalde','Sarasola','Tellechea','Urquiza','Zubiri','Aldecoa','Elizondo'];
+const CIUD=['Valle Sereno','Puerto Claro','San Roble','Villa Dorada','Monte Azul','Río Palma','Llano Verde','Santa Luna'];
+const MOTIVOS=['Descargo administrativo','Producto caducado','Producto averiado','Rotura en exhibición','Retiro por alerta sanitaria','Devolución no aceptada por proveedor','Diferencia de inventario','Consumo interno','Muestra médica','Merma por temperatura'];
+const PRODS=[['Ibuprofeno 400 mg x 10 tab','CAJA',10,2.35],['Loratadina 10 mg x 10 tab','CAJA',10,1.90],['Omeprazol 20 mg x 14 cáp','CAJA',14,3.10],['Amoxicilina 500 mg x 21 cáp','CAJA',21,4.80],['Suero oral 500 ml','UNIDAD',1,1.25],['Alcohol antiséptico 250 ml','UNIDAD',1,1.60],['Gasas estériles x 10','PAQUETE',10,0.95],['Vitamina C 1 g efervescente x 10','TUBO',10,3.40],['Jarabe para la tos 120 ml','FRASCO',1,4.15],['Protector solar FPS 50 120 ml','UNIDAD',1,9.80],['Pañales talla M x 30','PAQUETE',30,11.20],['Crema hidratante 200 ml','UNIDAD',1,5.60],['Termómetro digital','UNIDAD',1,6.90],['Algodón 100 g','PAQUETE',1,1.15],['Paracetamol gotas 30 ml','FRASCO',1,2.20],['Venda elástica 10 cm','UNIDAD',1,1.75]];
+const AUDITORES=['Recalde Murguía Lucía','Echenique Sarasola Bruno','Tellechea Iturbe Paulina'];
+function persona(r){const a=APELL,n=NOMBRES;return a[Math.floor(r()*a.length)]+' '+a[Math.floor(r()*a.length)]+' '+n[Math.floor(r()*n.length)]}
+
+const PDVS=(()=>{const r=rng(31),out=[];const marcas=[['AL',104],['BT',211],['GM',318]];
+  for(let i=0;i<14;i++){const [p,b]=marcas[i%3];out.push({cod:p+(b+i*7),ciudad:CIUD[i%CIUD.length],admin:i%5===3?'':persona(r)})}return out})();
+
+function generarAjustes(){
+  const r=rng(77),base=ahora(),out=[];let n=380;
+  for(let d=0;d<10;d++){
+    const dia=new Date(base);dia.setDate(base.getDate()-d);
+    const cuantos=d===0?6:d===1?4:(dia.getDay()%6===0?1:2);
+    for(let k=0;k<cuantos;k++){
+      const pdv=PDVS[Math.floor(r()*PDVS.length)];
+      const f=new Date(dia);f.setHours(8+Math.floor(r()*9),Math.floor(r()*60),0,0);
+      if(f>base)f.setHours(base.getHours(),Math.max(0,base.getMinutes()-5));
+      const nP=1+Math.floor(r()*5),prods=[];const usados=new Set();
+      for(let j=0;j<nP;j++){let pi;do{pi=Math.floor(r()*PRODS.length)}while(usados.has(pi));usados.add(pi);
+        const [desc,uni,frac,c]=PRODS[pi];const cant=1+Math.floor(r()*4);prods.push({cod:'P'+(10200+pi*37),desc,uni,frac,cant,costo:+(c*cant).toFixed(2)})}
+      const mot=r()<.55?0:(r()<.5?1:Math.floor(r()*MOTIVOS.length));
+      out.push({ref:'AJ-'+String(f.getFullYear()).slice(2)+'-'+String(++n).padStart(4,'0'),pdv:pdv.cod,motivo:MOTIVOS[mot],fecha:f.toISOString(),
+        prods,total:+prods.reduce((s,p)=>s+p.costo,0).toFixed(2),auditor:AUDITORES[Math.floor(r()*AUDITORES.length)],estado:'pendiente'});
+    }
+  }
+  return out;
+}
+
+/* ═════════ Estado ═════════ */
+const CFG_DEF={motivos:MOTIVOS.slice(0,5),hora:'17:00',feriados:[],coord:'coordinacion@ejemplo.com',anal:'',lider:'',horaRec:'11:30',
+  plantilla:'Hola {Auditor},\n\nTienes estos ajustes todavía sin acta:\n\n{Ajustes}\n\nGenéralas antes de que se bloqueen.\n\nEquipo de Auditoría Interna'};
+let cfg=Object.assign({},CFG_DEF,leer('cfg',{}));
+let ajustes=leer('ajustes',null)||generarAjustes();
+let actas=leer('actas',[]);
+let solicitudes=leer('solicitudes',[]);
+let respPdv=leer('resp',{});       // administrador persistente por PDV
+let encargadoUnaVez={};             // ref -> nombre (solo para la próxima acta)
+let seleccion=new Set();
+let borradorMotivos=null;
+function persistir(){guardar('cfg',cfg);guardar('ajustes',ajustes);guardar('actas',actas);guardar('solicitudes',solicitudes);guardar('resp',respPdv);guardar('desfase',desfase)}
+
+/* ═════════ Días hábiles ═════════ */
+function esHabil(d){const w=d.getDay();return w!==0&&w!==6&&!cfg.feriados.includes(iso(d))}
+function fechaLimite(fechaAjuste){
+  const d=new Date(fechaAjuste);d.setHours(0,0,0,0);
+  do{d.setDate(d.getDate()+1)}while(!esHabil(d));
+  const [h,m]=cfg.hora.split(':').map(Number);d.setHours(h,m,0,0);return d;
+}
+function estadoAjuste(a){
+  if(a.estado==='generado')return 'generado';
+  const lim=a.limiteExtendido?new Date(a.limiteExtendido):fechaLimite(a.fecha);
+  return ahora()>lim?'bloqueado':'pendiente';
+}
+const limiteDe=a=>a.limiteExtendido?new Date(a.limiteExtendido):fechaLimite(a.fecha);
+function restante(lim){const ms=lim-ahora();if(ms<=0)return 'vencido';const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?Math.floor(h/24)+' d '+(h%24)+' h':h+' h '+m+' min'}
+const pdvInfo=c=>PDVS.find(p=>p.cod===c)||{cod:c,ciudad:'—',admin:''};
+const responsable=a=>encargadoUnaVez[a.ref]?{nombre:encargadoUnaVez[a.ref],cargo:'Encargado(a)'}:(respPdv[a.pdv]||pdvInfo(a.pdv).admin)?{nombre:respPdv[a.pdv]||pdvInfo(a.pdv).admin,cargo:'Administrador(a)',corregido:!!respPdv[a.pdv]}:null;
+
+/* ═════════ Pestañas ═════════ */
+$$('nav.tabs button').forEach(b=>b.onclick=()=>{
+  $$('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);
+  if(b.dataset.tab==='conf')pintarConfig();
+  pintar();
+});
+
+/* ═════════ Pendientes ═════════ */
+function visibles(){
+  const d=$('#fDesde').value,h=$('#fHasta').value,q=$('#fBuscar').value.trim().toUpperCase();
+  return ajustes.filter(a=>estadoAjuste(a)==='pendiente'&&cfg.motivos.includes(a.motivo))
+    .filter(a=>{const f=iso(new Date(a.fecha));return(!d||f>=d)&&(!h||f<=h)})
+    .filter(a=>!q||a.ref.includes(q)||a.pdv.includes(q))
+    .sort((x,y)=>limiteDe(x)-limiteDe(y));
+}
+function pintarPend(){
+  const v=visibles();
+  [...seleccion].forEach(r=>{if(!v.some(a=>a.ref===r))seleccion.delete(r)});
+  $('#tbPend').innerHTML=v.length?v.map(a=>{
+    const lim=limiteDe(a),rest=lim-ahora(),r=responsable(a);
+    const cls=rest<4*36e5?'b-bad':rest<12*36e5?'b-warn':'b-ok';
+    return `<tr class="click ${seleccion.has(a.ref)?'sel':''}" data-ref="${a.ref}">
+      <td><input type="checkbox" ${seleccion.has(a.ref)?'checked':''} aria-label="Seleccionar ${a.ref}"></td>
+      <td class="mono">${a.ref}</td><td><strong>${a.pdv}</strong></td>
+      <td>${r?esc(r.nombre)+(r.cargo==='Encargado(a)'?' <span class="badge b-acc">Encargado</span>':r.corregido?' <span class="badge b-acc" title="Corregido por auditoría">✓</span>':''):'<span class="badge b-warn">Sin responsable</span>'}</td>
+      <td>${esc(a.motivo)}</td><td>${fFH(new Date(a.fecha))}</td><td class="num">${a.prods.length}</td><td class="num">${fmt$(a.total)}</td>
+      <td><span class="badge ${cls}" title="Vence ${fFH(lim)}">${restante(lim)}</span></td>
+      <td><button class="btn peq bad" data-rev="${a.ref}">Reversar</button></td></tr>`}).join('')
+    :`<tr><td colspan="10" class="muted" style="padding:24px;text-align:center">No hay ajustes pendientes con los filtros actuales.</td></tr>`;
+  const sel=v.filter(a=>seleccion.has(a.ref)),tot=sel.reduce((s,a)=>s+a.total,0);
+  $('#txtSel').innerHTML=`<strong>${sel.length}</strong> de ${v.length} seleccionados · total <strong>${fmt$(tot)}</strong>`;
+  $('#chkTodos').checked=v.length>0&&sel.length===v.length;
+  $('#btnResp').disabled=sel.length!==1;
+  const sinResp=sel.filter(a=>!responsable(a));
+  $('#btnGenerar').disabled=!sel.length||sinResp.length>0;
+  $('#btnGenerar').textContent=sel.length?`Generar actas (${nActas(sel)})`:'Generar actas';
+  $('#btnGenerar').title=sinResp.length?'Asigna un responsable a: '+sinResp.map(a=>a.pdv).join(', '):'';
+}
+$('#tbPend').addEventListener('click',e=>{
+  const rev=e.target.closest('[data-rev]');if(rev){abrirMotivo('reverso',rev.dataset.rev);return}
+  const tr=e.target.closest('tr[data-ref]');if(!tr)return;
+  const r=tr.dataset.ref;seleccion.has(r)?seleccion.delete(r):seleccion.add(r);pintarPend();
+});
+$('#chkTodos').onchange=e=>{const v=visibles();if(e.target.checked)v.forEach(a=>seleccion.add(a.ref));else seleccion.clear();pintarPend()};
+$('#btnLimpiar').onclick=()=>{seleccion.clear();pintarPend()};
+['#fDesde','#fHasta','#fBuscar'].forEach(s=>$(s).addEventListener('input',pintarPend));
+$('#btnHoy').onclick=()=>{$('#fDesde').value=$('#fHasta').value=iso(ahora());pintarPend()};
+$('#btnTodo').onclick=()=>{const d=ahora();d.setDate(d.getDate()-10);$('#fDesde').value=iso(d);$('#fHasta').value=iso(ahora());pintarPend()};
+$('#chkFirma').onchange=e=>$('#boxFirma').hidden=!e.target.checked;
+
+/* ═════════ Responsable ═════════ */
+let refResp=null;
+$('#btnResp').onclick=()=>{
+  refResp=[...seleccion][0];const a=ajustes.find(x=>x.ref===refResp),r=responsable(a);
+  $('#txtRespPdv').textContent=`PDV ${a.pdv} · responsable actual: ${r?r.nombre+' ('+r.cargo+')':'ninguno'}`;
+  $('#respNombre').value='';$('#errResp').textContent='';abrir('#dlgResp');$('#respNombre').focus();
+};
+$('#btnRespOk').onclick=()=>{
+  const n=$('#respNombre').value.trim().replace(/\s+/g,' ');
+  if(n.split(' ').length<2){$('#errResp').textContent='Escribe nombre y apellido.';return}
+  const a=ajustes.find(x=>x.ref===refResp);
+  if(document.querySelector('[name=tipoResp]:checked').value==='admin'){respPdv[a.pdv]=n;delete encargadoUnaVez[a.ref]}else encargadoUnaVez[a.ref]=n;
+  persistir();cerrar('#dlgResp');pintarPend();toast('Responsable actualizado');
+};
+
+/* ═════════ Generación de actas ═════════ */
+const agrupacion=()=>document.querySelector('[name=agr]:checked').value;
+function grupos(lista){
+  const m=new Map();
+  lista.forEach(a=>{const k=agrupacion()==='pdv'?a.pdv:[a.pdv,a.ref,a.motivo].join('|');if(!m.has(k))m.set(k,[]);m.get(k).push(a)});
+  return [...m.values()];
+}
+const nActas=lista=>grupos(lista).length;
+$$('[name=agr]').forEach(r=>r.onchange=pintarPend);
+
+function numeroActa(pdv,fecha){
+  const baseN=`${pdv}-${MESES[fecha.getMonth()].toUpperCase()}-${fecha.getFullYear()}`;
+  let n=baseN,i=2;while(actas.some(a=>a.numero===n))n=baseN+'-'+(i++);return n;
+}
+$('#btnGenerar').onclick=()=>{
+  if($('#chkFirma').checked&&(!$('#fP12').files.length||!$('#fClave').value)){toast('Para firmar, adjunta el certificado y escribe la clave');return}
+  const sel=visibles().filter(a=>seleccion.has(a.ref));
+  const hechas=grupos(sel).map(g=>{
+    const fecha=new Date(Math.max(...g.map(a=>+new Date(a.fecha))));
+    const r=responsable(g[0]);
+    const acta={numero:numeroActa(g[0].pdv,fecha),pdv:g[0].pdv,ciudad:pdvInfo(g[0].pdv).ciudad,fecha:fecha.toISOString(),
+      generada:ahora().toISOString(),firmada:$('#chkFirma').checked,auditor:g[0].auditor,responsable:r,
+      ajustes:g.map(a=>({ref:a.ref,motivo:a.motivo,fecha:a.fecha,total:a.total,prods:a.prods})),total:+g.reduce((s,a)=>s+a.total,0).toFixed(2)};
+    actas.unshift(acta);
+    g.forEach(a=>{a.estado='generado';delete encargadoUnaVez[a.ref]});
+    return acta;
+  });
+  seleccion.clear();$('#fClave').value='';persistir();pintar();
+  $('#resultado').innerHTML=`<div class="aviso info"><strong>${hechas.length} acta(s) generada(s).</strong><ul style="margin:6px 0 0">${hechas.map(a=>
+    `<li>${a.numero} · ${a.ajustes.length} referencia(s) · ${fmt$(a.total)} · ${a.firmada?'<span class="badge b-ok">Firmada (simulado)</span>':'<span class="badge b-warn">Firma manual</span>'} <button class="btn peq" data-ver="${a.numero}">Ver acta</button></li>`).join('')}</ul></div>`;
+};
+
+function htmlActa(a){
+  const f=new Date(a.fecha),r=a.responsable||{nombre:'________________',cargo:'Administrador(a)'};
+  const t1=a.ajustes.map(x=>`<tr><td>${fFecha(new Date(x.fecha))}</td><td>${a.pdv}</td><td>${x.ref}</td><td>${esc(x.motivo)}</td><td style="text-align:right">${fmt$(x.total)}</td></tr>`).join('');
+  const t2=a.ajustes.flatMap(x=>x.prods.map(p=>`<tr><td>${a.pdv}</td><td>${p.cod}</td><td>${esc(p.desc)}</td><td>${p.uni}</td><td style="text-align:right">${p.cant}</td><td style="text-align:right">${p.frac}</td><td style="text-align:right">${fmt$(p.costo)}</td></tr>`)).join('');
+  const cargoTxt=r.cargo==='Encargado(a)'?'Encargado(a)':'Administrador(a)';
+  return `<div class="acta">
+    <div class="emp">RED FARMACÉUTICA EJEMPLO S.A. · AUDITORÍA INTERNA · DEMO-AUD-F210</div>
+    <h4>ACTA DE DESCARGO ADMINISTRATIVO N.º ${a.numero}</h4>
+    <p style="margin-top:18px">En la ciudad de ${esc(a.ciudad)}, el ${f.getDate()} de ${MESES[f.getMonth()]} de ${f.getFullYear()}, se deja constancia del descargo administrativo realizado en el punto de venta ${a.pdv}. Los productos detallados fueron revisados y se determinó que no son aptos para la venta ni para el consumo por encontrarse vencidos, deteriorados o fuera de condición.</p>
+    <p>La revisión se hizo junto con el/la ${cargoTxt.toLowerCase()} del punto de venta y el ajuste quedó registrado en el módulo de inventario del ERP con el motivo indicado.</p>
+    <p><strong>Resumen de ajustes</strong></p>
+    <table><thead><tr><th>Fecha</th><th>Centro de costo</th><th>N.º de ajuste</th><th>Motivo</th><th>Valor total</th></tr></thead><tbody>${t1}
+      <tr><td colspan="4" style="text-align:right"><strong>Total</strong></td><td style="text-align:right"><strong>${fmt$(a.total)}</strong></td></tr></tbody></table>
+    <p><strong>Detalle de productos</strong></p>
+    <table><thead><tr><th>Centro de costo</th><th>Código</th><th>Descripción</th><th>Unidad</th><th>Cant.</th><th>Fracción</th><th>Costo</th></tr></thead><tbody>${t2}</tbody></table>
+    <p>Se adjunta copia de los ajustes por descargo administrativo.</p>
+    <div class="firmas">
+      <div><strong>${esc(a.auditor)}</strong><br>Auditor(a) operativo(a)<br>C.I.: __________</div>
+      <div><strong>${esc(r.nombre)}</strong><br>${cargoTxt} del PDV ${a.pdv}<br>C.I.: __________</div>
+    </div>
+    <div class="meta">Archivo: DEMO-AUD-F210 Acta de descargo ${a.pdv}_${MESES[f.getMonth()].toUpperCase()}_${f.getFullYear()}.pdf · Generada ${fFH(new Date(a.generada))} · ${a.firmada?'Firma electrónica (simulada en la demo)':'Para firma manual'} · Documento de demostración con datos ficticios.</div>
+  </div>`;
+}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-ver]');if(!v)return;const a=actas.find(x=>x.numero===v.dataset.ver);if(!a)return;$('#actaImprimir').innerHTML=htmlActa(a);abrir('#dlgActa')});
+$('#btnImprimir').onclick=()=>window.print();
+
+/* ═════════ Reverso y desbloqueo ═════════ */
+let ctxMot=null;
+function abrirMotivo(tipo,ref){
+  ctxMot={tipo,ref};const a=ajustes.find(x=>x.ref===ref);
+  $('#tMot').textContent=tipo==='reverso'?'Reversar ajuste':'Solicitar desbloqueo';
+  $('#txtMot').textContent=`${ref} · ${a.pdv} · ${a.motivo} · ${fmt$(a.total)}`+(tipo==='reverso'?' — el ajuste sale de la lista y queda registrado como reversado.':' — el supervisor recibirá la solicitud.');
+  $('#motTexto').value='';$('#errMot').textContent='';abrir('#dlgMotivo');$('#motTexto').focus();
+}
+$('#btnMotOk').onclick=()=>{
+  const t=$('#motTexto').value.trim();if(t.length<10){$('#errMot').textContent='Explica el motivo (mínimo 10 caracteres).';return}
+  const a=ajustes.find(x=>x.ref===ctxMot.ref);
+  if(ctxMot.tipo==='reverso'){a.estado='generado';a.reversado={motivo:t,fecha:ahora().toISOString()};seleccion.delete(a.ref);toast('Ajuste reversado')}
+  else{solicitudes=solicitudes.filter(s=>!(s.ref===a.ref&&s.estado==='pendiente'));
+    solicitudes.unshift({ref:a.ref,pdv:a.pdv,auditor:a.auditor,motivo:t,fecha:ahora().toISOString(),estado:'pendiente'});
+    toast('Solicitud enviada a: '+(cfg.coord||'(sin destinatario configurado)'))}
+  persistir();cerrar('#dlgMotivo');pintar();
+};
+function pintarBloq(){
+  const b=ajustes.filter(a=>estadoAjuste(a)==='bloqueado'&&cfg.motivos.includes(a.motivo)).sort((x,y)=>new Date(y.fecha)-new Date(x.fecha));
+  $('#tbBloq').innerHTML=b.length?b.map(a=>{
+    const s=solicitudes.find(x=>x.ref===a.ref);
+    const est=!s?'<span class="muted">—</span>':s.estado==='pendiente'?'<span class="badge b-warn">Pendiente</span>':s.estado==='rechazada'?'<span class="badge b-bad">Rechazada</span>':'<span class="badge b-ok">Aprobada</span>';
+    const puede=!s||s.estado==='rechazada';
+    return `<tr><td class="mono">${a.ref}</td><td><strong>${a.pdv}</strong></td><td>${esc(a.motivo)}</td><td>${fFH(new Date(a.fecha))}</td><td>${fFH(limiteDe(a))}</td><td class="num">${fmt$(a.total)}</td><td>${est}</td>
+    <td><button class="btn peq" data-desb="${a.ref}" ${puede?'':'disabled'}>${s&&s.estado==='rechazada'?'Pedir de nuevo':'Solicitar desbloqueo'}</button> <button class="btn peq bad" data-rev2="${a.ref}">Reversar</button></td></tr>`}).join('')
+    :`<tr><td colspan="8" class="muted" style="padding:24px;text-align:center">No hay ajustes bloqueados. Usa «+1 día» arriba para simular el vencimiento.</td></tr>`;
+}
+$('#tbBloq').addEventListener('click',e=>{const d=e.target.closest('[data-desb]');if(d)abrirMotivo('desbloqueo',d.dataset.desb);const r=e.target.closest('[data-rev2]');if(r)abrirMotivo('reverso',r.dataset.rev2)});
+
+/* ═════════ Supervisión ═════════ */
+function pintarSup(){
+  const pend=ajustes.filter(a=>estadoAjuste(a)==='pendiente'&&cfg.motivos.includes(a.motivo));
+  const bloq=ajustes.filter(a=>estadoAjuste(a)==='bloqueado'&&cfg.motivos.includes(a.motivo));
+  const solP=solicitudes.filter(s=>s.estado==='pendiente').length;
+  const tot=pend.length+bloq.length+actas.reduce((s,a)=>s+a.ajustes.length,0);
+  const pctBloq=tot?Math.round(bloq.length/tot*100):0;
+  $('#kpisSup').innerHTML=[['Pendientes',pend.length],['Bloqueados',bloq.length],['% bloqueado',pctBloq+'%'],['Solicitudes por revisar',solP],['Actas generadas',actas.length]]
+    .map(([t,v])=>`<div class="kpi"><span>${t}</span><strong>${v}</strong></div>`).join('');
+  $('#tbSol').innerHTML=solicitudes.length?solicitudes.map((s,i)=>`<tr><td class="mono">${s.ref}</td><td>${s.pdv}</td><td>${esc(s.auditor)}</td><td style="white-space:normal;max-width:320px">${esc(s.motivo)}</td><td>${fFH(new Date(s.fecha))}</td>
+    <td>${s.estado==='pendiente'?'<span class="badge b-warn">Pendiente</span>':s.estado==='aprobada'?'<span class="badge b-ok">Aprobada</span>':'<span class="badge b-bad">Rechazada</span>'}</td>
+    <td>${s.estado==='pendiente'?`<button class="btn peq" data-apr="${i}">Aprobar</button> <button class="btn peq bad" data-rec="${i}">Rechazar</button>`:''}</td></tr>`).join('')
+    :`<tr><td colspan="7" class="muted" style="padding:24px;text-align:center">Sin solicitudes.</td></tr>`;
+  $('#tbAud').innerHTML=AUDITORES.map(n=>{const p=pend.filter(a=>a.auditor===n),b=bloq.filter(a=>a.auditor===n),g=actas.filter(a=>a.auditor===n);
+    return `<tr><td>${esc(n)}</td><td class="num">${p.length}</td><td class="num">${b.length}</td><td class="num">${g.length}</td><td class="num">${fmt$(p.concat(b).reduce((s,a)=>s+a.total,0))}</td></tr>`}).join('');
+}
+$('#tbSol').addEventListener('click',e=>{
+  const a=e.target.closest('[data-apr]'),r=e.target.closest('[data-rec]');if(!a&&!r)return;
+  const s=solicitudes[+(a||r).dataset[a?'apr':'rec']];
+  if(a){s.estado='aprobada';const aj=ajustes.find(x=>x.ref===s.ref);aj.limiteExtendido=fechaLimite(ahora()).toISOString();toast('Aprobada: el ajuste vuelve a Pendientes con un nuevo plazo')}
+  else{s.estado='rechazada';toast('Solicitud rechazada')}
+  persistir();pintar();
+});
+
+/* ═════════ Configuración ═════════ */
+function pintarConfig(){
+  borradorMotivos=new Set(cfg.motivos);pintarMotivos();
+  $('#cfgHora').value=cfg.hora;$('#cfgHoraRec').value=cfg.horaRec;$('#cfgPlantilla').value=cfg.plantilla;
+  $('#cfgCoord').value=cfg.coord;$('#cfgAnal').value=cfg.anal;$('#cfgLider').value=cfg.lider;
+  pintarFeriados();pintarPrev();
+}
+function pintarMotivos(){
+  const q=$('#buscMotivo').value.trim().toLowerCase();
+  $('#listaMotivos').innerHTML=MOTIVOS.filter(m=>m.toLowerCase().includes(q)).map(m=>`<label><input type="checkbox" value="${esc(m)}" ${borradorMotivos.has(m)?'checked':''}> ${esc(m)}</label>`).join('')||'<p class="muted">Sin resultados</p>';
+  const cambios=[...borradorMotivos].sort().join()!==[...cfg.motivos].sort().join();
+  $('#txtMotivos').textContent=borradorMotivos.size+' habilitado(s)'+(cambios?' · cambios sin guardar':'');
+}
+$('#buscMotivo').oninput=pintarMotivos;
+$('#listaMotivos').onchange=e=>{const v=e.target.value;e.target.checked?borradorMotivos.add(v):borradorMotivos.delete(v);pintarMotivos()};
+$('#btnMotDescartar').onclick=()=>{borradorMotivos=new Set(cfg.motivos);pintarMotivos()};
+$('#btnMotGuardar').onclick=()=>{if(!borradorMotivos.size){toast('Deja al menos un motivo habilitado');return}cfg.motivos=[...borradorMotivos];persistir();pintarMotivos();pintar();toast('Motivos guardados')};
+function pintarFeriados(){
+  $('#chipsFeriados').innerHTML=cfg.feriados.length?cfg.feriados.sort().map(f=>`<span class="chip">${fFecha(new Date(f+'T12:00'))}<button data-quitar="${f}" aria-label="Quitar ${f}">×</button></span>`).join(''):'<span class="muted" style="font-size:13px">Sin feriados cargados.</span>';
+  const ej=new Date(ahora());while(ej.getDay()!==5)ej.setDate(ej.getDate()+1);ej.setHours(15,0,0,0);
+  $('#ejPlazoDe').textContent='viernes '+fFH(ej);$('#ejPlazoA').textContent=fFH(fechaLimite(ej));
+  $('#txtHoraLimite').textContent=cfg.hora;
+}
+$('#btnAddFeriado').onclick=()=>{const v=$('#cfgFeriado').value;if(!v)return;if(!cfg.feriados.includes(v))cfg.feriados.push(v);persistir();pintarFeriados();pintar()};
+$('#chipsFeriados').onclick=e=>{const b=e.target.closest('[data-quitar]');if(!b)return;cfg.feriados=cfg.feriados.filter(f=>f!==b.dataset.quitar);persistir();pintarFeriados();pintar()};
+$('#cfgHora').onchange=e=>{if(e.target.value){cfg.hora=e.target.value;persistir();pintarFeriados();pintar()}};
+const correoOk=s=>!s.trim()||s.split(';').map(x=>x.trim()).filter(Boolean).every(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+function pintarPrev(){
+  const n=AUDITORES[0],p=ajustes.filter(a=>a.auditor===n&&estadoAjuste(a)==='pendiente'&&cfg.motivos.includes(a.motivo));
+  const lista=p.length?p.map(a=>`• ${a.ref} · ${a.pdv} · ${a.motivo} · ${fFecha(new Date(a.fecha))}`).join('\n'):'(sin pendientes hoy: no se enviaría correo)';
+  $('#prevRec').textContent=$('#cfgPlantilla').value.replaceAll('{Auditor}',n.split(' ').slice(-1)[0]).replaceAll('{Ajustes}',lista);
+}
+$('#cfgPlantilla').oninput=pintarPrev;
+$('#btnGuardarCfg').onclick=()=>{
+  const malos=[['Coordinación','#cfgCoord'],['Analista','#cfgAnal'],['Liderazgo','#cfgLider']].filter(([,s])=>!correoOk($(s).value)).map(([n])=>n);
+  if(malos.length){$('#errCorreos').textContent='Revisa el formato de: '+malos.join(', ');return}
+  const pl=$('#cfgPlantilla').value;if(!pl.includes('{Ajustes}')){$('#errCorreos').textContent='El mensaje debe incluir {Ajustes}.';return}
+  $('#errCorreos').textContent='';
+  Object.assign(cfg,{coord:$('#cfgCoord').value.trim(),anal:$('#cfgAnal').value.trim(),lider:$('#cfgLider').value.trim(),horaRec:$('#cfgHoraRec').value||'11:30',plantilla:pl});
+  persistir();toast('Configuración guardada');
+};
+
+/* ═════════ Diálogos ═════════ */
+let ultimoFoco=null;
+function abrir(s){ultimoFoco=document.activeElement;$(s).classList.add('on')}
+function cerrar(s){$(s).classList.remove('on');ultimoFoco&&ultimoFoco.focus&&ultimoFoco.focus()}
+$$('.dlg-fondo').forEach(f=>{f.addEventListener('click',e=>{if(e.target===f||e.target.closest('[data-cerrar]'))cerrar('#'+f.id)})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.dlg-fondo.on').forEach(f=>cerrar('#'+f.id))});
+
+/* ═════════ Generadas + general ═════════ */
+function pintarGen(){
+  $('#tbGen').innerHTML=actas.length?actas.map(a=>{const exp=(ahora()-new Date(a.generada))>864e5;
+    return `<tr><td class="mono">${a.numero}</td><td>${a.pdv}</td><td class="mono" style="white-space:normal">${a.ajustes.map(x=>x.ref).join(', ')}</td><td class="num">${a.ajustes.reduce((s,x)=>s+x.prods.length,0)}</td><td class="num">${fmt$(a.total)}</td>
+    <td>${a.firmada?'<span class="badge b-ok">Firmada</span>':'<span class="badge b-warn">Manual</span>'}</td><td>${fFH(new Date(a.generada))}</td>
+    <td>${exp?'<span class="muted">Documento expirado</span>':`<button class="btn peq" data-ver="${a.numero}">Ver acta</button>`}</td></tr>`}).join('')
+    :`<tr><td colspan="8" class="muted" style="padding:24px;text-align:center">Todavía no generas actas.</td></tr>`;
+}
+function pintar(){
+  pintarReloj();pintarPend();pintarBloq();pintarGen();pintarSup();$('#txtHoraLimite').textContent=cfg.hora;
+  $('#cPend').textContent=ajustes.filter(a=>estadoAjuste(a)==='pendiente'&&cfg.motivos.includes(a.motivo)).length;
+  $('#cBloq').textContent=ajustes.filter(a=>estadoAjuste(a)==='bloqueado'&&cfg.motivos.includes(a.motivo)).length;
+  $('#cGen').textContent=actas.length;
+}
+$('#btnAdelantar').onclick=()=>{desfase+=864e5;persistir();pintar();toast('El reloj avanzó un día')};
+$('#btnReloj').onclick=()=>{desfase=0;persistir();pintar()};
+$('#btnReset').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('demoActas.')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+(function init(){const d=ahora();d.setDate(d.getDate()-10);$('#fDesde').value=iso(d);$('#fHasta').value=iso(ahora());pintar();setInterval(pintar,60000)})();
+</script>
+</body>
+</html>
